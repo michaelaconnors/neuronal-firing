@@ -9,6 +9,10 @@ website:
     left:
       - href: index.qmd
         text: Overview
+      - href: biophysical-model.qmd
+        text: Biophysical Model
+      - href: machine-learning.qmd
+        text: Machine Learning
 
 format:
   html:
