@@ -1,0 +1,186 @@
+---
+title: "Predicting Neuronal Firing Rates: Biophysical vs. Machine Learning Models"
+subtitle: "A comparative investigation using experimental electrophysiology"
+page-layout: full
+toc: false
+format:
+  html:
+    css: [styles.css, neuronal-firing-v7.css]
+---
+
+<div class="nf-jump"><a href="#the-research-question">Question</a><a href="#two-approaches-to-the-same-problem">Models</a><a href="#interactive-model-explorer">Explorer</a><a href="#how-well-do-the-models-perform">Results</a><a href="#what-do-these-results-tell-us">Interpretation</a></div>
+
+<div class="nf-kicker">COMPUTATIONAL NEUROSCIENCE · MACHINE LEARNING</div>
+
+<div class="nf-stats">
+<div><strong>37,929</strong><span>Experimental sweeps</span></div>
+<div><strong>5,854</strong><span>Unique neurons</span></div>
+<div><strong>1,288</strong><span>Mouse donors</span></div>
+</div>
+
+## 01 · The research question {#the-research-question}
+
+**Given a neuron's electrophysiological properties and a one-second constant current injection, how accurately can we predict its firing rate?**
+
+Neurons differ in their electrical properties and in how they respond to the same stimulus. This project compares two approaches to predicting that response: a simplified mechanistic model derived from the electrical properties of the membrane, and a neural network that learns a nonlinear mapping from experimental measurements to firing rate.
+
+The models were evaluated on held-out donors, not randomly held-out recordings from neurons the network had already encountered.
+
+```{=html}
+<div class="nf-experiment"><img src="images/neuronal-firing/experiment.svg" alt="Schematic patch pipette injecting current into a neuron, with an illustrative voltage response"><div><h3>From current to spikes</h3><p>A patch pipette delivers a constant current to a neuron and records its membrane voltage. During the one-second stimulus, the number of action potentials gives the firing rate in hertz.</p><p class="nf-note">Conceptual illustration, not a recorded sweep or a quantitative simulation.</p></div></div>
+```
+
+## 02 · Two approaches to the same problem {#two-approaches-to-the-same-problem}
+
+:::: {.nf-grid}
+::: {.nf-card .nf-bio}
+### Biophysical model
+
+*Mechanistic approach · Leaky integrate-and-fire*
+
+![](images/neuronal-firing/circuit.svg){fig-alt="Parallel membrane capacitance and leak resistance with reversal potential and injected current" width="100%"}
+
+A passive electrical circuit describes membrane voltage; a threshold and reset rule converts voltage dynamics into spike events.
+
+<details class="nf-details">
+<summary>Model assumptions &amp; mathematics</summary>
+
+- Leaky integrate-and-fire model
+- Parallel RC circuit with leak reversal potential
+- Analytical solution of a first-order differential equation
+- Fixed voltage threshold; reset to resting potential
+- Fixed 2 ms refractory interval
+
+
+$$C_m\frac{dV_m}{dt}=I_{\mathrm{inj}}-\frac{V_m-E_L}{R_m}$$
+
+The membrane integrates injected current and loses current through a passive leak pathway. A fixed 2 ms refractory period follows each spike.
+
+</details>
+
+:::
+::: {.nf-card .nf-ml}
+### Machine learning model
+
+*Data-driven approach · 15 → 16 → 1 neural network*
+
+![](images/neuronal-firing/network.svg){fig-alt="Fully connected 15-input, 16-hidden-unit, one-output neural network" width="100%"}
+
+A fully connected network learns a nonlinear mapping from measured electrophysiological properties and injected current to firing rate.
+
+<details class="nf-details">
+<summary>Model architecture &amp; mathematics</summary>
+
+- Shallow, fully connected (dense) neural network
+- ReLU activation functions (hidden and output layers)
+- Mean squared error loss
+- Full-batch gradient descent
+- $L_2$ regularization
+- Implemented from scratch in NumPy
+
+**Forward propagation** (one observation, column-vector convention):
+
+$$\underline{z}^{(1)}=W^{(1)}\underline{x}+\underline{b}^{(1)}$$
+
+$$\underline{a}^{(1)}=\operatorname{ReLU}(\underline{z}^{(1)})$$
+
+$$z^{(2)}=(\underline{w}^{(2)})^T\underline{a}^{(1)}+b^{(2)}$$
+
+$$\hat y=\operatorname{ReLU}(z^{(2)})$$
+
+Here $\operatorname{ReLU}(z)=\max(0,z)$, applied elementwise to vectors. $W^{(1)}$ has dimensions $16\times15$ in this mathematical convention; the implementation stores its transpose. The model learns 273 weights and biases from preprocessed inputs.
+
+</details>
+
+:::
+::::
+
+## 03 · Interactive model explorer {#interactive-model-explorer}
+
+Adjust neuronal properties and the amplitude of a one-second current injection to compare the firing rates predicted by both models.
+
+```{=html}
+<div id="neuron-explorer" data-model="model/neuronal-firing.json">
+<div class="nf-toolbar"><span><span class="nf-dot nf-dot-bio"></span> Biophysical model</span><span><span class="nf-dot nf-dot-ml"></span> Neural network</span><button type="button" id="nf-reset">Reset to default values</button></div>
+<div id="nf-inputs" class="nf-controls-grid"></div>
+
+<details class="nf-details"><summary>Model assumptions and fixed inputs</summary><p>The LIF model uses spike threshold measured with brief-pulse stimulation, resets to resting potential, and suspends integration for 2 ms after each spike. The neural network retains all 15 inputs; brief-pulse threshold current, four ramp measurements and the missing-ramp indicator remain fixed at their default values.</p><p id="nf-fixed"></p><p>Default inputs use a training observation's neuronal measurements with a representative current of 250 pA. Independently changing features may create combinations not encountered in training.</p></details>
+<p class="nf-note">Colored dots indicate which models use each feature to calculate firing rate. Predictions are most reliable for properties similar to training data; independently changing features may produce unrealistic combinations.</p>
+<p id="nf-warning" role="status" class="nf-warning"></p>
+<div class="nf-run-row"><button type="button" id="nf-run" disabled>Run simulation</button><span id="nf-run-status" role="status" aria-live="polite">Loading model…</span></div>
+<div class="nf-toolbar"><label for="nf-window">Time window</label><select id="nf-window"><option value="1000">Full stimulus · 1 s</option><option value="50">Detail · 50 ms around first spike</option></select></div>
+<div class="nf-grid nf-output-grid">
+<div class="nf-card nf-bio"><h3>Biophysical model</h3><div class="nf-rate" id="nf-lif-rate">—</div><p>Predicted firing rate · resting reset</p><div id="nf-trace"></div><p class="nf-note">Calculated RC integration and spike times; decorative spike peaks and troughs within the fixed 2 ms refractory interval. The model resumes at resting potential.</p></div>
+<div class="nf-card nf-ml"><h3>Neural network</h3><div class="nf-rate" id="nf-nn-rate">—</div><p>Predicted firing rate · 15 → 16 → 1</p><div id="nf-nn-trace"></div><p class="nf-note">Illustrative spike train only: evenly spaced spikes, rounded to the nearest whole count over one second. Voltage and timing are not predicted by the network. The same illustrative spike shape is used when spacing permits.</p></div>
+</div>
+<p id="nf-window-note" class="nf-note"></p>
+<p class="nf-note">Dashed horizontal line: spike threshold. Amber shading: 2 ms post-spike interval (illustrative only for ML). Peak and trough shape does not change the LIF calculation. The network was trained on one-second firing responses, not arbitrary stimulus durations or voltage traces.</p>
+</div>
+<script src="model/neuronal-firing-v7.js" defer></script>
+```
+
+## 04 · How well do the models perform? {#how-well-do-the-models-perform}
+
+```{=html}
+<div class="nf-stats">
+<div><strong>0.553</strong><span>Test R² <span class="nf-stat-help"><button type="button" class="nf-stat-info" aria-label="About R squared" aria-expanded="false">i</button><span class="nf-stat-tip" role="tooltip">Coefficient of determination: the proportion of observed firing-rate variance explained by the model, in the sense of reduction in squared error relative to predicting the evaluation-set mean. 1 is perfect, 0 matches that reference, and negative values are worse.</span></span></span></div>
+<div><strong>7.77 Hz</strong><span>Test MAE <span class="nf-stat-help"><button type="button" class="nf-stat-info" aria-label="About MAE" aria-expanded="false">i</button><span class="nf-stat-tip" role="tooltip">Mean absolute error: average absolute difference between predicted and observed firing rate, in Hz. Lower is better.</span></span></span></div>
+<div><strong>38.3%</strong><span>Lower RMSE than selected LIF <span class="nf-stat-help"><button type="button" class="nf-stat-info" aria-label="About Relative RMSE reduction" aria-expanded="false">i</button><span class="nf-stat-tip" role="tooltip">The difference between the selected LIF and neural network RMSE, divided by the LIF RMSE, multiplied by 100.</span></span></span></div>
+</div>
+<p>On all 5,665 held-out test sweeps, the neural network achieved an R² of <strong>0.5526</strong>, an RMSE of <strong>15.26 Hz</strong> <span class="nf-stat-help"><button type="button" class="nf-stat-info" aria-label="About RMSE" aria-expanded="false">i</button><span class="nf-stat-tip" role="tooltip">Root mean squared error: square each prediction error, average the squares, then take the square root. Larger errors receive greater weight. Lower is better; units are Hz.</span></span> and an MAE of <strong>7.77 Hz</strong>. The test set contains 861 neurons from 193 previously unseen donors.</p>
+<div class="nf-card nf-comparison"><h3>Root mean squared error (Hz) <span class="nf-stat-help"><button type="button" class="nf-stat-info" aria-label="About RMSE" aria-expanded="false">i</button><span class="nf-stat-tip" role="tooltip">Root mean squared error: square each prediction error, average the squares, then take the square root. Larger errors receive greater weight. Lower is better; units are Hz.</span></span></h3><p class="nf-note">Same 5,129 held-out sweeps <span class="nf-stat-help"><button type="button" class="nf-stat-info" aria-label="About Common test subset" aria-expanded="false">i</button><span class="nf-stat-tip" role="tooltip">The 5,129 test sweeps with valid predictions from all five originally evaluated models. This fixed subset is retained for fair comparison with the detailed results.</span></span> · Lower is better</p>
+<div class="nf-bar-row"><div class="nf-bar-label"><span>Neural network </span><strong>14.18 Hz</strong></div><div class="nf-bar-track"><div style="width:56.7087%;background:#60a5fa"></div></div></div>
+<div class="nf-bar-row"><div class="nf-bar-label"><span>Biophysical model <span class="nf-stat-help"><button type="button" class="nf-stat-info" aria-label="About Biophysical model" aria-expanded="false">i</button><span class="nf-stat-tip" role="tooltip">Leaky integrate-and-fire with brief-pulse threshold, resting reset and a fixed 2 ms refractory interval.</span></span></span><strong>22.99 Hz</strong></div><div class="nf-bar-track"><div style="width:91.9598%;background:#2dd4bf"></div></div></div>
+<div class="nf-bar-row"><div class="nf-bar-label"><span>Mean firing rate baseline <span class="nf-stat-help"><button type="button" class="nf-stat-info" aria-label="About Mean firing rate baseline" aria-expanded="false">i</button><span class="nf-stat-tip" role="tooltip">A reference model that always predicts the training dataset mean firing rate (11.27 Hz), regardless of current or neuronal properties.</span></span></span><strong>22.52 Hz</strong></div><div class="nf-bar-track"><div style="width:90.0813%;background:#94a3b8"></div></div></div>
+</div>
+```
+
+<details class="nf-details">
+<summary>Comparison metrics (common test subset)</summary>
+
+```{=html}
+<table class="table"><thead><tr><th>Model</th><th>RMSE (Hz) <span class="nf-stat-help"><button type="button" class="nf-stat-info" aria-label="About RMSE" aria-expanded="false">i</button><span class="nf-stat-tip" role="tooltip">Root mean squared error: square each prediction error, average the squares, then take the square root. Larger errors receive greater weight. Lower is better; units are Hz.</span></span></th><th>MAE (Hz) <span class="nf-stat-help"><button type="button" class="nf-stat-info" aria-label="About MAE" aria-expanded="false">i</button><span class="nf-stat-tip" role="tooltip">Mean absolute error: average absolute difference between predicted and observed firing rate, in Hz. Lower is better.</span></span></th><th>R² <span class="nf-stat-help"><button type="button" class="nf-stat-info" aria-label="About R squared" aria-expanded="false">i</button><span class="nf-stat-tip" role="tooltip">Coefficient of determination: the proportion of observed firing-rate variance explained by the model, in the sense of reduction in squared error relative to predicting the evaluation-set mean. 1 is perfect, 0 matches that reference, and negative values are worse.</span></span></th></tr></thead><tbody><tr><td>Neural network</td><td>14.18</td><td>7.53</td><td>0.6028</td></tr><tr><td>Biophysical model</td><td>22.99</td><td>12.32</td><td>−0.0445</td></tr><tr><td>Mean firing rate baseline <span class="nf-stat-help"><button type="button" class="nf-stat-info" aria-label="About Mean firing rate baseline" aria-expanded="false">i</button><span class="nf-stat-tip" role="tooltip">A reference model that always predicts the training dataset mean firing rate (11.27 Hz), regardless of current or neuronal properties.</span></span></td><td>22.52</td><td>12.72</td><td>−0.0023</td></tr></tbody></table>
+```
+
+</details>
+
+<details class="nf-details">
+<summary>Explore predicted versus observed firing rates</summary>
+
+### Predicted versus observed firing rate
+
+```{=html}
+<label for="nf-scatter-select">Select model: </label><select id="nf-scatter-select"></select>
+<div id="nf-scatter" style="max-width:960px;margin-inline:auto"></div>
+```
+
+Each point represents one held-out experimental sweep on the common subset. The dashed identity line represents perfect prediction.
+
+</details>
+
+## 05 · What do these results tell us? {#what-do-these-results-tell-us}
+
+The neural network achieved 38.3% lower RMSE than the selected resting-reset LIF model on the common test subset. This does not establish that machine learning is inherently superior to mechanistic modeling. This simplified LIF model assumes fixed passive properties, threshold, reset and refractory period; it does not explicitly represent adaptation or voltage-gated ion channel dynamics. The neural network also receives additional electrophysiological measurements. The comparison is therefore between these particular approaches to the specified prediction task.
+
+## 06 · Explore the investigation in depth {#explore-the-investigation-in-depth}
+
+:::: {.nf-grid}
+::: {.nf-card}
+### Biological background
+Membrane physiology, action potentials and patch-clamp protocols.
+:::
+::: {.nf-card}
+### Data and preprocessing
+Dataset integration, verification and donor-level partitioning.
+:::
+::: {.nf-card}
+### Biophysical and machine learning models
+First-principles derivations, forward propagation and optimization.
+:::
+::: {.nf-card}
+### Results and discussion
+Detailed evaluation, residuals and limitations.
+:::
+::::
+
+*Detailed pages are in development.* 

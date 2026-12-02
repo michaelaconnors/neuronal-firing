@@ -1,0 +1,57 @@
+/* css styles */
+
+/* Global color palette */
+
+:root {
+    --background: #0f172a;
+    --panel: #1e293b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #334155;
+    --biophysical: #2dd4bf;
+    --machine-learning: #60a5fa;
+    --experimental: #fbbf24;
+}
+
+/* Main page */
+
+body {
+    background-color: var(--background);
+    color: var(--text);
+}
+
+/* Headings */
+
+h1, h2, h3, h4, h5, h6 {
+    color: #f1f5f9;
+}
+
+/* Navigation bar */
+
+.navbar {
+    background-color: #0b1120 !important;
+    border-bottom: 1px solid var(--border);
+}
+
+.navbar-brand,
+.navbar .nav-link {
+    color: var(--text) !important;
+}
+
+/* Hyperlinks */
+
+a {
+    color: var(--machine-learning);
+}
+
+/* Mathematical equations */
+
+.math {
+    color: var(--text);
+}
+
+/* Horizontal dividers */
+
+hr {
+    border-color: var(--border);
+}
