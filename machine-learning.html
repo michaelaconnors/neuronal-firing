@@ -195,19 +195,31 @@ window.Quarto = {
   <li><a href="#inputs-and-preprocessing" id="toc-inputs-and-preprocessing" class="nav-link" data-scroll-target="#inputs-and-preprocessing">Inputs and preprocessing</a></li>
   </ul></li>
   <li><a href="#architecture" id="toc-architecture" class="nav-link" data-scroll-target="#architecture">2. Architecture</a></li>
-  <li><a href="#forward-propagation-one-observation" id="toc-forward-propagation-one-observation" class="nav-link" data-scroll-target="#forward-propagation-one-observation">3. Forward propagation — one observation</a></li>
-  <li><a href="#forward-propagation-full-batch" id="toc-forward-propagation-full-batch" class="nav-link" data-scroll-target="#forward-propagation-full-batch">4. Forward propagation — full batch</a></li>
-  <li><a href="#loss-and-regularization" id="toc-loss-and-regularization" class="nav-link" data-scroll-target="#loss-and-regularization">5. Loss and regularization</a></li>
-  <li><a href="#backpropagation" id="toc-backpropagation" class="nav-link" data-scroll-target="#backpropagation">6. Backpropagation</a>
+  <li><a href="#forward-propagation-one-observation" id="toc-forward-propagation-one-observation" class="nav-link" data-scroll-target="#forward-propagation-one-observation">3. Forward propagation — one observation</a>
   <ul class="collapse">
-  <li><a href="#output-error-signal" id="toc-output-error-signal" class="nav-link" data-scroll-target="#output-error-signal">6.1 Output error signal</a></li>
-  <li><a href="#output-weight-and-bias-gradients" id="toc-output-weight-and-bias-gradients" class="nav-link" data-scroll-target="#output-weight-and-bias-gradients">6.2 Output weight and bias gradients</a></li>
-  <li><a href="#hidden-error-signal" id="toc-hidden-error-signal" class="nav-link" data-scroll-target="#hidden-error-signal">6.3 Hidden error signal</a></li>
-  <li><a href="#hidden-weight-and-bias-gradients" id="toc-hidden-weight-and-bias-gradients" class="nav-link" data-scroll-target="#hidden-weight-and-bias-gradients">6.4 Hidden weight and bias gradients</a></li>
+  <li><a href="#step-1-hidden-layer-affine-transformation" id="toc-step-1-hidden-layer-affine-transformation" class="nav-link" data-scroll-target="#step-1-hidden-layer-affine-transformation">Step 1 — Hidden-layer affine transformation</a></li>
+  <li><a href="#step-2-hidden-layer-activation" id="toc-step-2-hidden-layer-activation" class="nav-link" data-scroll-target="#step-2-hidden-layer-activation">Step 2 — Hidden-layer activation</a></li>
+  <li><a href="#step-3-output-layer-affine-transformation" id="toc-step-3-output-layer-affine-transformation" class="nav-link" data-scroll-target="#step-3-output-layer-affine-transformation">Step 3 — Output-layer affine transformation</a></li>
+  <li><a href="#step-4-output-layer-activation" id="toc-step-4-output-layer-activation" class="nav-link" data-scroll-target="#step-4-output-layer-activation">Step 4 — Output-layer activation</a></li>
   </ul></li>
-  <li><a href="#full-batch-gradient-descent" id="toc-full-batch-gradient-descent" class="nav-link" data-scroll-target="#full-batch-gradient-descent">7. Full-batch gradient descent</a></li>
-  <li><a href="#translation-into-numpy" id="toc-translation-into-numpy" class="nav-link" data-scroll-target="#translation-into-numpy">8. Translation into NumPy</a></li>
-  <li><a href="#what-the-model-does-and-does-not-learn" id="toc-what-the-model-does-and-does-not-learn" class="nav-link" data-scroll-target="#what-the-model-does-and-does-not-learn">9. What the model does and does not learn</a></li>
+  <li><a href="#forward-propagation-full-batch" id="toc-forward-propagation-full-batch" class="nav-link" data-scroll-target="#forward-propagation-full-batch">4. Forward propagation — full batch</a></li>
+  <li><a href="#construct-the-objective-function" id="toc-construct-the-objective-function" class="nav-link" data-scroll-target="#construct-the-objective-function">5. Construct the objective function</a></li>
+  <li><a href="#optimization-and-gradient-descent" id="toc-optimization-and-gradient-descent" class="nav-link" data-scroll-target="#optimization-and-gradient-descent">6. Optimization and gradient descent</a></li>
+  <li><a href="#backpropagation-mapping-the-chain-rule" id="toc-backpropagation-mapping-the-chain-rule" class="nav-link" data-scroll-target="#backpropagation-mapping-the-chain-rule">7. Backpropagation — mapping the chain rule</a>
+  <ul class="collapse">
+  <li><a href="#mathematical-reference-derivative-differential-and-gradient" id="toc-mathematical-reference-derivative-differential-and-gradient" class="nav-link" data-scroll-target="#mathematical-reference-derivative-differential-and-gradient">Mathematical reference: derivative, differential and gradient</a></li>
+  <li><a href="#chain-rule" id="toc-chain-rule" class="nav-link" data-scroll-target="#chain-rule">Chain rule</a></li>
+  <li><a href="#output-weights-nabla_underline-w2j" id="toc-output-weights-nabla_underline-w2j" class="nav-link" data-scroll-target="#output-weights-nabla_underline-w2j">7.1 Output weights — <span class="math inline">\(\nabla_{\underline w^{(2)}}J\)</span></a></li>
+  <li><a href="#output-bias-partial-jpartial-b2" id="toc-output-bias-partial-jpartial-b2" class="nav-link" data-scroll-target="#output-bias-partial-jpartial-b2">7.2 Output bias — <span class="math inline">\(\partial J/\partial b^{(2)}\)</span></a></li>
+  <li><a href="#hidden-weights-nabla_w1j" id="toc-hidden-weights-nabla_w1j" class="nav-link" data-scroll-target="#hidden-weights-nabla_w1j">7.3 Hidden weights — <span class="math inline">\(\nabla_{W^{(1)}}J\)</span></a></li>
+  <li><a href="#hidden-biases-nabla_underline-b1j" id="toc-hidden-biases-nabla_underline-b1j" class="nav-link" data-scroll-target="#hidden-biases-nabla_underline-b1j">7.4 Hidden biases — <span class="math inline">\(\nabla_{\underline b^{(1)}}J\)</span></a></li>
+  </ul></li>
+  <li><a href="#backpropagation-summary" id="toc-backpropagation-summary" class="nav-link" data-scroll-target="#backpropagation-summary">8. Backpropagation summary</a>
+  <ul class="collapse">
+  <li><a href="#training-procedure" id="toc-training-procedure" class="nav-link" data-scroll-target="#training-procedure">Training procedure</a></li>
+  </ul></li>
+  <li><a href="#translation-into-numpy" id="toc-translation-into-numpy" class="nav-link" data-scroll-target="#translation-into-numpy">9. Translation into NumPy</a></li>
+  <li><a href="#what-the-model-does-and-does-not-learn" id="toc-what-the-model-does-and-does-not-learn" class="nav-link" data-scroll-target="#what-the-model-does-and-does-not-learn">10. What the model does and does not learn</a></li>
   </ul>
 </nav>
     </div>
@@ -374,116 +386,197 @@ window.Quarto = {
 </section>
 <section id="forward-propagation-one-observation" class="level2">
 <h2 class="anchored" data-anchor-id="forward-propagation-one-observation">3. Forward propagation — one observation</h2>
-<p>For hidden unit <span class="math inline">\(j\)</span>, the affine transformation is</p>
-<p><span class="math display">\[z_j^{(1)}=\sum_{k=1}^{d}W_{jk}^{(1)}x_k+b_j^{(1)}.\]</span></p>
-<p>Stacking the <span class="math inline">\(H\)</span> scalar equations gives</p>
+<p>The simplified network below has three inputs and two hidden units to make every connection visible. Our actual network has the same structure with <span class="math inline">\(d=15\)</span> and <span class="math inline">\(H=16\)</span>.</p>
+<p><img src="images/neuronal-firing/forward-labeled-v12.svg" class="img-fluid" style="width:100.0%" alt="Three input nodes, two hidden units with individual incoming weights and biases, and one output unit with two weights and a bias; each unit separates preactivation and ReLU activation."></p>
+<section id="step-1-hidden-layer-affine-transformation" class="level3">
+<h3 class="anchored" data-anchor-id="step-1-hidden-layer-affine-transformation">Step 1 — Hidden-layer affine transformation</h3>
+<p>The input is a column vector <span class="math inline">\(\underline x\in\mathbb R^{d\times1}\)</span>. Each row of <span class="math inline">\(W^{(1)}\)</span> specifies the incoming weights of a hidden unit. The matrix-vector product computes all hidden preactivations together; the bias vector translates the result.</p>
 <p><span class="math display">\[\boxed{\underline z^{(1)}=W^{(1)}\underline x+\underline b^{(1)}}\]</span></p>
-<p>with <span class="math inline">\(\underline z^{(1)}\in\mathbb R^{H\times1}\)</span>, since <span class="math inline">\((H\times d)(d\times1)=H\times1\)</span>.</p>
-<p>Apply the activation function:</p>
+<p><span class="math display">\[ (H\times d)(d\times1)+(H\times1)\longrightarrow H\times1 \]</span></p>
+</section>
+<section id="step-2-hidden-layer-activation" class="level3">
+<h3 class="anchored" data-anchor-id="step-2-hidden-layer-activation">Step 2 — Hidden-layer activation</h3>
 <p><span class="math display">\[\boxed{\underline a^{(1)}=\operatorname{ReLU}(\underline z^{(1)})}\]</span></p>
-<p>where <span class="math inline">\(\underline a^{(1)}\in\mathbb R^{H\times1}\)</span>. The output unit then forms a weighted sum:</p>
-<p><span class="math display">\[z^{(2)}=\sum_{j=1}^H w_j^{(2)}a_j^{(1)}+b^{(2)}\]</span></p>
-<p>or equivalently</p>
+<p>Both <span class="math inline">\(\underline z^{(1)}\)</span> and <span class="math inline">\(\underline a^{(1)}\)</span> belong to <span class="math inline">\(\mathbb R^{H\times1}\)</span>. ReLU is applied separately to each entry.</p>
+</section>
+<section id="step-3-output-layer-affine-transformation" class="level3">
+<h3 class="anchored" data-anchor-id="step-3-output-layer-affine-transformation">Step 3 — Output-layer affine transformation</h3>
+<p>The output weights form an inner product with the hidden activations, followed by a scalar bias:</p>
 <p><span class="math display">\[\boxed{z^{(2)}=(\underline w^{(2)})^T\underline a^{(1)}+b^{(2)}}\]</span></p>
-<p>where <span class="math inline">\(z^{(2)}\in\mathbb R\)</span>. Finally,</p>
-<p><span class="math display">\[\boxed{\hat y=\operatorname{ReLU}(z^{(2)})}.\]</span></p>
-<p>These four equations are the complete inference calculation, after preprocessing. The network predicts rate, not individual spike times or membrane voltage.</p>
+<p><span class="math display">\[ (1\times H)(H\times1)+1\longrightarrow 1 \]</span></p>
+</section>
+<section id="step-4-output-layer-activation" class="level3">
+<h3 class="anchored" data-anchor-id="step-4-output-layer-activation">Step 4 — Output-layer activation</h3>
+<p><span class="math display">\[\boxed{\hat y=\operatorname{ReLU}(z^{(2)})}\]</span></p>
+<p>Here <span class="math inline">\(z^{(2)}\in\mathbb R\)</span> and <span class="math inline">\(\hat y\in\mathbb R_{\ge0}\)</span>. These four equations are the complete inference calculation after preprocessing. The network predicts firing rate, not spike times or membrane voltage.</p>
+</section>
 </section>
 <section id="forward-propagation-full-batch" class="level2">
 <h2 class="anchored" data-anchor-id="forward-propagation-full-batch">4. Forward propagation — full batch</h2>
-<p>Stacking the observations into rows of <span class="math inline">\(X\)</span> lets us evaluate all sweeps simultaneously. Transposing the single-observation hidden equation gives <span class="math inline">\(\underline z_i^{(1)T}=\underline x_i^T(W^{(1)})^T+\underline b^{(1)T}\)</span>.</p>
-<p><span class="math display">\[\boxed{Z^{(1)}=X(W^{(1)})^T+\underline 1_N(\underline b^{(1)})^T}\]</span></p>
-<p><span class="math display">\[A^{(1)}=\operatorname{ReLU}(Z^{(1)})\]</span></p>
-<p><span class="math display">\[\underline z^{(2)}=A^{(1)}\underline w^{(2)}+b^{(2)}\underline 1_N\]</span></p>
-<p><span class="math display">\[\underline{\hat y}=\operatorname{ReLU}(\underline z^{(2)}).\]</span></p>
+<p>Place each input column vector transposed into a row of <span class="math inline">\(X\)</span>. The same weights and biases act on every row. With <span class="math inline">\(\underline 1_N\in\mathbb R^{N\times1}\)</span>, the outer product <span class="math inline">\(\underline 1_N(\underline b^{(1)})^T\)</span> repeats the hidden bias row across all observations.</p>
+<p><strong>Step 1</strong></p>
+<p><span class="math display">\[\boxed{Z^{(1)}=X(W^{(1)})^T+\underline 1_N(\underline b^{(1)})^T}\]</span> <strong>Step 2</strong></p>
+<p><span class="math display">\[\boxed{A^{(1)}=\operatorname{ReLU}(Z^{(1)})}\]</span> <strong>Step 3</strong></p>
+<p><span class="math display">\[\boxed{\underline z^{(2)}=A^{(1)}\underline w^{(2)}+b^{(2)}\underline 1_N}\]</span> <strong>Step 4</strong></p>
+<p><span class="math display">\[\boxed{\underline{\hat y}=\operatorname{ReLU}(\underline z^{(2)})}\]</span></p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Intermediate</th>
+<th>Meaning</th>
 <th>Space</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><span class="math inline">\(Z^{(1)},A^{(1)}\)</span></td>
+<td><span class="math inline">\(Z^{(1)}\)</span></td>
+<td>Hidden preactivations</td>
 <td><span class="math inline">\(\mathbb R^{N\times H}\)</span></td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\(\underline z^{(2)},\underline{\hat y}\)</span></td>
+<td><span class="math inline">\(A^{(1)}\)</span></td>
+<td>Hidden activations</td>
+<td><span class="math inline">\(\mathbb R^{N\times H}\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\underline z^{(2)}\)</span></td>
+<td>Output preactivations</td>
 <td><span class="math inline">\(\mathbb R^{N\times1}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\underline{\hat y}\)</span></td>
+<td>Predicted firing rates</td>
+<td><span class="math inline">\(\mathbb R_{\ge0}^{N\times1}\)</span></td>
 </tr>
 </tbody>
 </table>
-<p>The outer product with <span class="math inline">\(\underline 1_N\)</span> repeats the hidden bias row for each observation. The NumPy implementation performs this operation using broadcasting.</p>
 </section>
-<section id="loss-and-regularization" class="level2">
-<h2 class="anchored" data-anchor-id="loss-and-regularization">5. Loss and regularization</h2>
-<p>Define the residual vector <span class="math inline">\(\underline r=\underline y-\underline{\hat y}\in\mathbb R^{N\times1}\)</span>. Mean squared error is</p>
-<p><span class="math display">\[L=\frac{1}{N}\sum_{i=1}^N(y_i-\hat y_i)^2=\frac{1}{N}\underline r^T\underline r.\]</span></p>
-<p>To discourage large weights, add an <span class="math inline">\(L_2\)</span> penalty:</p>
-<p><span class="math display">\[\Omega=\frac{\lambda}{2}\left(\|W^{(1)}\|_F^2+\|\underline w^{(2)}\|_2^2\right),\]</span></p>
-<p>where <span class="math inline">\(\|W\|_F^2=\sum_{j,k}W_{jk}^2\)</span> and <span class="math inline">\(\|\underline w\|_2^2=\sum_jw_j^2\)</span>. Thus the scalar objective is</p>
-<p><span class="math display">\[\boxed{J=L+\Omega}.\]</span></p>
-<p>Biases are not penalized. The factor <span class="math inline">\(1/2\)</span> cancels the factor 2 upon differentiation; the penalty is not divided by <span class="math inline">\(N\)</span> in this implementation. Validation checkpoint selection uses MSE, not the regularized objective.</p>
+<section id="construct-the-objective-function" class="level2">
+<h2 class="anchored" data-anchor-id="construct-the-objective-function">5. Construct the objective function</h2>
+<p>Let <span class="math inline">\(\underline r=\underline y-\underline{\hat y}\in\mathbb R^{N\times1}\)</span> be the residual vector. Its squared Euclidean norm is its inner product with itself. Dividing by the number of observations gives mean squared error:</p>
+<p><span class="math display">\[L=\frac{1}{N}\underline r^T\underline r=\frac{1}{N}\|\underline y-\underline{\hat y}\|_2^2.\]</span></p>
+<p>We add an <span class="math inline">\(L_2\)</span> weight penalty, using the Frobenius norm for the matrix and the Euclidean norm for the vector:</p>
+<p><span class="math display">\[\Omega=\frac{\lambda}{2}\left(\|W^{(1)}\|_F^2+\|\underline w^{(2)}\|_2^2\right).\]</span></p>
+<p>The squared Frobenius norm is <span class="math inline">\(\|W\|_F^2=\operatorname{tr}(W^TW)\)</span>. Biases are not penalized. The factor <span class="math inline">\(1/2\)</span> is intentional and matches the training code; <span class="math inline">\(\Omega\)</span> is not divided by <span class="math inline">\(N\)</span>.</p>
+<p><span class="math display">\[\boxed{J(W^{(1)},\underline b^{(1)},\underline w^{(2)},b^{(2)})=L+\Omega}\]</span></p>
+<p>To expose the dependencies, define the batch prediction map</p>
+<p><span class="math display">\[\underline{\hat y}=\operatorname{ReLU}\!\left(\operatorname{ReLU}\!\left(X(W^{(1)})^T+\underline 1_N(\underline b^{(1)})^T\right)\underline w^{(2)}+b^{(2)}\underline 1_N\right).\]</span></p>
+<p>The objective is a scalar function of all 273 trainable parameters; <span class="math inline">\(X\)</span>, <span class="math inline">\(\underline y\)</span>, and <span class="math inline">\(\lambda\)</span> are held fixed during differentiation. Each weight affects <span class="math inline">\(J\)</span> through both the prediction map and its direct regularization term.</p>
 </section>
-<section id="backpropagation" class="level2">
-<h2 class="anchored" data-anchor-id="backpropagation">6. Backpropagation</h2>
-<p><img src="images/neuronal-firing/backprop.svg" class="img-fluid" style="width:100.0%" alt="Forward flow from inputs to hidden activations and prediction to loss, with backward gradients from loss to output and hidden layers."></p>
-<p>Backpropagation is repeated application of the chain rule. We first differentiate the loss with respect to the output preactivation, then propagate its sensitivity to the hidden layer. Let <span class="math inline">\(\odot\)</span> denote elementwise multiplication. For a matrix, the gradient has the same shape as the matrix and contains the derivative with respect to each entry.</p>
-<section id="output-error-signal" class="level3">
-<h3 class="anchored" data-anchor-id="output-error-signal">6.1 Output error signal</h3>
-<p>For observation <span class="math inline">\(i\)</span>,</p>
-<p><span class="math display">\[\frac{\partial L}{\partial\hat y_i}=-\frac{2}{N}(y_i-\hat y_i).\]</span></p>
-<p>Since <span class="math inline">\(\hat y_i=\operatorname{ReLU}(z_i^{(2)})\)</span>,</p>
-<p><span class="math display">\[\delta_i^{(2)}\equiv\frac{\partial L}{\partial z_i^{(2)}}=\frac{\partial L}{\partial\hat y_i}\frac{\partial\hat y_i}{\partial z_i^{(2)}}=-\frac{2}{N}r_i\operatorname{ReLU}'(z_i^{(2)}).\]</span></p>
-<p>Stacking these derivatives:</p>
-<p><span class="math display">\[\boxed{\underline\delta^{(2)}=-\frac{2}{N}\underline r\odot\operatorname{ReLU}'(\underline z^{(2)})}\qquad(N\times1).\]</span></p>
-<p>Equivalently the Jacobian of the elementwise output activation is diagonal with entries <span class="math inline">\(\operatorname{ReLU}'(z_i^{(2)})\)</span>. Multiplying by that Jacobian is exactly the elementwise product above; we need not allocate it.</p>
+<section id="optimization-and-gradient-descent" class="level2">
+<h2 class="anchored" data-anchor-id="optimization-and-gradient-descent">6. Optimization and gradient descent</h2>
+<p>Collect the four parameter blocks into a single column vector, with <span class="math inline">\(\operatorname{vec}\)</span> stacking matrix columns:</p>
+<p><span class="math display">\[\underline\theta=\begin{bmatrix}\operatorname{vec}(W^{(1)})\\\underline b^{(1)}\\\underline w^{(2)}\\b^{(2)}\end{bmatrix}\in\mathbb R^{273\times1}.\]</span></p>
+<p>Our optimization problem is</p>
+<p><span class="math display">\[\boxed{\underline\theta^*\in\underset{\underline\theta\in\mathbb R^{273}}{\operatorname{argmin}}\ J(\underline\theta)}\]</span></p>
+<p>We use full-batch gradient descent, with learning rate <span class="math inline">\(\eta&gt;0\)</span>:</p>
+<p><span class="math display">\[\boxed{\underline\theta_{\mathrm{new}}\leftarrow\underline\theta_{\mathrm{old}}-\eta\nabla_{\underline\theta}J(\underline\theta_{\mathrm{old}})}\]</span></p>
+<p>The gradient consists of four blocks:</p>
+<p><span class="math display">\[\nabla_{\underline\theta}J=\begin{bmatrix}\operatorname{vec}(\nabla_{W^{(1)}}J)\\\nabla_{\underline b^{(1)}}J\\\nabla_{\underline w^{(2)}}J\\\partial J/\partial b^{(2)}\end{bmatrix}.\]</span></p>
+<p>Equivalently, calculate all four gradients at the old parameters, then perform the following assignments simultaneously:</p>
+<p><span class="math display">\[\begin{aligned}W^{(1)}&amp;\leftarrow W^{(1)}-\eta\nabla_{W^{(1)}}J\\\underline b^{(1)}&amp;\leftarrow\underline b^{(1)}-\eta\nabla_{\underline b^{(1)}}J\\\underline w^{(2)}&amp;\leftarrow\underline w^{(2)}-\eta\nabla_{\underline w^{(2)}}J\\b^{(2)}&amp;\leftarrow b^{(2)}-\eta\frac{\partial J}{\partial b^{(2)}}.\end{aligned}\]</span></p>
+<p>Our task is to calculate these four gradients. Gradient descent is our chosen optimization algorithm; it does not guarantee a global minimum of this nonconvex objective.</p>
 </section>
-<section id="output-weight-and-bias-gradients" class="level3">
-<h3 class="anchored" data-anchor-id="output-weight-and-bias-gradients">6.2 Output weight and bias gradients</h3>
-<p>From <span class="math inline">\(z_i^{(2)}=\sum_j A_{ij}^{(1)}w_j^{(2)}+b^{(2)}\)</span>,</p>
-<p><span class="math display">\[\frac{\partial z_i^{(2)}}{\partial w_j^{(2)}}=A_{ij}^{(1)},\qquad\frac{\partial z_i^{(2)}}{\partial b^{(2)}}=1.\]</span></p>
-<p>Summing contributions from all observations and differentiating the penalty gives</p>
-<p><span class="math display">\[\frac{\partial J}{\partial w_j^{(2)}}=\sum_i\delta_i^{(2)}A_{ij}^{(1)}+\lambda w_j^{(2)}.\]</span></p>
-<p><span class="math display">\[\boxed{\nabla_{\underline w^{(2)}}J=(A^{(1)})^T\underline\delta^{(2)}+\lambda\underline w^{(2)}}\qquad(H\times1).\]</span></p>
-<p><span class="math display">\[\boxed{\frac{\partial J}{\partial b^{(2)}}=\underline 1_N^T\underline\delta^{(2)}}\qquad\text{(scalar)}.\]</span></p>
+<section id="backpropagation-mapping-the-chain-rule" class="level2">
+<h2 class="anchored" data-anchor-id="backpropagation-mapping-the-chain-rule">7. Backpropagation — mapping the chain rule</h2>
+<p><img src="images/neuronal-firing/backprop-v11.svg" class="img-fluid" style="width:100.0%" alt="Vertical computational graph showing the numbered forward operations, weights and biases, loss and backward gradient paths."></p>
+<section id="mathematical-reference-derivative-differential-and-gradient" class="level3">
+<h3 class="anchored" data-anchor-id="mathematical-reference-derivative-differential-and-gradient">Mathematical reference: derivative, differential and gradient</h3>
+<p>Let <span class="math inline">\(f:U\to V\)</span> be differentiable at <span class="math inline">\(x\)</span>, where <span class="math inline">\(U,V\)</span> are finite-dimensional real vector spaces (or the domain is an open subset of <span class="math inline">\(U\)</span>). The derivative at <span class="math inline">\(x\)</span> is a linear map:</p>
+<p><span class="math display">\[Df(x):U\to V,\qquad Df(x)\in\mathcal L(U,V).\]</span></p>
+<p>Applied to an input differential <span class="math inline">\(dx\in U\)</span>, it produces an output differential <span class="math inline">\(df\in V\)</span>:</p>
+<p><span class="math display">\[\boxed{df=Df(x)[dx]}\]</span></p>
+<p>This is an exact relation defining the differential, not an assertion that the finite change in <span class="math inline">\(f\)</span> equals its differential.</p>
+<p>For <span class="math inline">\(\underline f:\mathbb R^m\to\mathbb R^n\)</span>, in standard coordinates this linear map is represented by the Jacobian:</p>
+<p><span class="math display">\[\frac{\partial\underline f}{\partial\underline x}=\begin{bmatrix}\frac{\partial f_1}{\partial x_1}&amp;\cdots&amp;\frac{\partial f_1}{\partial x_m}\\\vdots&amp;\ddots&amp;\vdots\\\frac{\partial f_n}{\partial x_1}&amp;\cdots&amp;\frac{\partial f_n}{\partial x_m}\end{bmatrix}\in\mathbb R^{n\times m}.\]</span></p>
+<p><span class="math display">\[d\underline f=\frac{\partial\underline f}{\partial\underline x}\,d\underline x.\]</span></p>
+<p>For a scalar-valued function <span class="math inline">\(f:\mathbb R^m\to\mathbb R\)</span> (such as our loss or objective), the derivative is represented by a row vector. Under the standard Euclidean inner product the gradient is its transpose:</p>
+<p><span class="math display">\[\boxed{\nabla_{\underline x}f=\left(\frac{\partial f}{\partial\underline x}\right)^T\in\mathbb R^{m\times1}}\]</span></p>
+<p><span class="math display">\[\boxed{df=\frac{\partial f}{\partial\underline x}d\underline x=(\nabla_{\underline x}f)^T d\underline x}\]</span></p>
+<p>For a matrix argument <span class="math inline">\(Q\)</span>, use column-stacked coordinates <span class="math inline">\(\operatorname{vec}(Q)\)</span> for the Jacobian. The matrix gradient is the reshaped column gradient, equivalently defined by <span class="math inline">\(df=\langle\nabla_Q f,dQ\rangle_F\)</span>, where <span class="math inline">\(\langle U,V\rangle_F=\operatorname{tr}(U^TV)\)</span>.</p>
 </section>
-<section id="hidden-error-signal" class="level3">
-<h3 class="anchored" data-anchor-id="hidden-error-signal">6.3 Hidden error signal</h3>
-<p>A hidden activation influences the output through its corresponding output weight:</p>
-<p><span class="math display">\[\frac{\partial z_i^{(2)}}{\partial A_{ij}^{(1)}}=w_j^{(2)},\qquad\frac{\partial A_{ij}^{(1)}}{\partial Z_{ij}^{(1)}}=\operatorname{ReLU}'(Z_{ij}^{(1)}).\]</span></p>
-<p>The chain rule gives</p>
-<p><span class="math display">\[\Delta_{ij}^{(1)}\equiv\frac{\partial L}{\partial Z_{ij}^{(1)}}=\delta_i^{(2)}w_j^{(2)}\operatorname{ReLU}'(Z_{ij}^{(1)}).\]</span></p>
-<p>The outer product of the output error vector and output weight row supplies one sensitivity for every sweep and hidden unit:</p>
-<p><span class="math display">\[\boxed{\Delta^{(1)}=\left[\underline\delta^{(2)}(\underline w^{(2)})^T\right]\odot\operatorname{ReLU}'(Z^{(1)})}\qquad(N\times H).\]</span></p>
-<p>The penalty does not depend directly on preactivations, so these error signals propagate the data loss only.</p>
+<section id="chain-rule" class="level3">
+<h3 class="anchored" data-anchor-id="chain-rule">Chain rule</h3>
+<p>Let <span class="math inline">\(\underline y=f(\underline x)\)</span> and <span class="math inline">\(\underline z=g(\underline y)\)</span>, with dimensions <span class="math inline">\(m,n,p\)</span> respectively. Composing their differential maps gives</p>
+<p><span class="math display">\[d\underline z=\frac{\partial\underline z}{\partial\underline y}d\underline y=\frac{\partial\underline z}{\partial\underline y}\frac{\partial\underline y}{\partial\underline x}d\underline x.\]</span></p>
+<p>Thus</p>
+<p><span class="math display">\[\boxed{\underbrace{\frac{\partial\underline z}{\partial\underline x}}_{p\times m}=\underbrace{\frac{\partial\underline z}{\partial\underline y}}_{p\times n}\underbrace{\frac{\partial\underline y}{\partial\underline x}}_{n\times m}}\]</span></p>
+<p>The apparent cancellation of intermediate variables is a mnemonic for composition, not literal division. We use partial notation for the chain rules below and differentials to evaluate matrix-valued factors without constructing enormous Jacobians. At ReLU kinks, we use the chosen derivative convention described in Section 2.</p>
 </section>
-<section id="hidden-weight-and-bias-gradients" class="level3">
-<h3 class="anchored" data-anchor-id="hidden-weight-and-bias-gradients">6.4 Hidden weight and bias gradients</h3>
-<p>Because <span class="math inline">\(Z_{ij}^{(1)}=\sum_k X_{ik}W_{jk}^{(1)}+b_j^{(1)}\)</span>,</p>
-<p><span class="math display">\[\frac{\partial Z_{ij}^{(1)}}{\partial W_{jk}^{(1)}}=X_{ik},\qquad\frac{\partial Z_{ij}^{(1)}}{\partial b_j^{(1)}}=1.\]</span></p>
-<p>For a particular hidden weight,</p>
-<p><span class="math display">\[\frac{\partial J}{\partial W_{jk}^{(1)}}=\sum_i\Delta_{ij}^{(1)}X_{ik}+\lambda W_{jk}^{(1)}.\]</span></p>
-<p>The full matrix gradient, in our mathematical convention, is</p>
-<p><span class="math display">\[\boxed{\nabla_{W^{(1)}}J=(\Delta^{(1)})^TX+\lambda W^{(1)}}\qquad(H\times d).\]</span></p>
-<p>Similarly, summing the error for each hidden unit across observations gives</p>
-<p><span class="math display">\[\boxed{\nabla_{\underline b^{(1)}}J=(\Delta^{(1)})^T\underline 1_N}\qquad(H\times1).\]</span></p>
+<section id="output-weights-nabla_underline-w2j" class="level3">
+<h3 class="anchored" data-anchor-id="output-weights-nabla_underline-w2j">7.1 Output weights — <span class="math inline">\(\nabla_{\underline w^{(2)}}J\)</span></h3>
+<p><strong>Full chain rule.</strong> The output weights influence the loss through the output preactivation and prediction; the penalty provides a second, direct path.</p>
+<p><span class="math display">\[\begin{aligned}\nabla_{\underline w^{(2)}}J={}&amp;\left(\frac{\partial L}{\partial\underline r}\frac{\partial\underline r}{\partial\underline{\hat y}}\frac{\partial\underline{\hat y}}{\partial\underline z^{(2)}}\frac{\partial\underline z^{(2)}}{\partial\underline w^{(2)}}\right)^T\\&amp;+\nabla_{\underline w^{(2)}}\Omega.\end{aligned}\]</span></p>
+<p>Evaluate the individual factors, following the graph backward through Steps 4 and 3:</p>
+<p><span class="math display">\[\frac{\partial L}{\partial\underline r}=\frac{2}{N}\underline r^T,\qquad \frac{\partial\underline r}{\partial\underline{\hat y}}=-I_N.\]</span></p>
+<p>Let <span class="math inline">\(\underline m^{(2)}=\operatorname{ReLU}'(\underline z^{(2)})\)</span>. The remaining factors are</p>
+<p><span class="math display">\[\frac{\partial\underline{\hat y}}{\partial\underline z^{(2)}}=\operatorname{diag}(\underline m^{(2)}),\qquad \frac{\partial\underline z^{(2)}}{\partial\underline w^{(2)}}=A^{(1)}.\]</span></p>
+<p>The direct penalty gradient is <span class="math inline">\(\nabla_{\underline w^{(2)}}\Omega=\lambda\underline w^{(2)}\)</span>. Substitution gives</p>
+<p><span class="math display">\[\nabla_{\underline w^{(2)}}J=\left[-\frac{2}{N}\underline r^T\operatorname{diag}(\underline m^{(2)})A^{(1)}\right]^T+\lambda\underline w^{(2)}.\]</span></p>
+<p>The repeated chain-rule factors up to the output preactivation define the output error signal:</p>
+<p><span class="math display">\[\begin{aligned}\underline\delta^{(2)}&amp;\equiv\nabla_{\underline z^{(2)}}L\\&amp;=\left(\frac{\partial L}{\partial\underline r}\frac{\partial\underline r}{\partial\underline{\hat y}}\frac{\partial\underline{\hat y}}{\partial\underline z^{(2)}}\right)^T\\&amp;=-\frac{2}{N}\underline r\odot\operatorname{ReLU}'(\underline z^{(2)}).\end{aligned}\]</span></p>
+<p>Here <span class="math inline">\(\odot\)</span> denotes elementwise multiplication and <span class="math inline">\(\underline\delta^{(2)}\in\mathbb R^{N\times1}\)</span>. Thus the weight gradient simplifies to</p>
+<p><span class="math display">\[\boxed{\nabla_{\underline w^{(2)}}J=(A^{(1)})^T\underline\delta^{(2)}+\lambda\underline w^{(2)}}\]</span></p>
+<p>Shape: <span class="math inline">\((H\times N)(N\times1)+(H\times1)=H\times1\)</span>.</p>
+</section>
+<section id="output-bias-partial-jpartial-b2" class="level3">
+<h3 class="anchored" data-anchor-id="output-bias-partial-jpartial-b2">7.2 Output bias — <span class="math inline">\(\partial J/\partial b^{(2)}\)</span></h3>
+<p><strong>Full chain rule.</strong> There is no direct penalty term for the bias:</p>
+<p><span class="math display">\[\frac{\partial J}{\partial b^{(2)}}=\frac{\partial L}{\partial\underline r}\frac{\partial\underline r}{\partial\underline{\hat y}}\frac{\partial\underline{\hat y}}{\partial\underline z^{(2)}}\frac{\partial\underline z^{(2)}}{\partial b^{(2)}}.\]</span></p>
+<p>Reuse <span class="math inline">\(\underline\delta^{(2)}\)</span> from Step 4. For Step 3, <span class="math inline">\(\partial\underline z^{(2)}/\partial b^{(2)}=\underline 1_N\)</span>, so</p>
+<p><span class="math display">\[\frac{\partial J}{\partial b^{(2)}}=(\underline\delta^{(2)})^T\underline 1_N.\]</span></p>
+<p><span class="math display">\[\boxed{\frac{\partial J}{\partial b^{(2)}}=\underline 1_N^T\underline\delta^{(2)}}\]</span></p>
+<p>Shape: <span class="math inline">\((1\times N)(N\times1)=1\times1\)</span>, identified with a scalar.</p>
+</section>
+<section id="hidden-weights-nabla_w1j" class="level3">
+<h3 class="anchored" data-anchor-id="hidden-weights-nabla_w1j">7.3 Hidden weights — <span class="math inline">\(\nabla_{W^{(1)}}J\)</span></h3>
+<p><strong>Full chain rule.</strong> The hidden weights influence the loss through both layers:</p>
+<p><span class="math display">\[\begin{aligned}\frac{\partial J}{\partial \operatorname{vec}(W^{(1)})}={}&amp;\frac{\partial L}{\partial\underline r}\frac{\partial\underline r}{\partial\underline{\hat y}}\frac{\partial\underline{\hat y}}{\partial\underline z^{(2)}}\frac{\partial\underline z^{(2)}}{\partial\operatorname{vec}(A^{(1)})}\\ &amp;\cdot\frac{\partial\operatorname{vec}(A^{(1)})}{\partial\operatorname{vec}(Z^{(1)})}\frac{\partial\operatorname{vec}(Z^{(1)})}{\partial \operatorname{vec}(W^{(1)})}+\frac{\partial\Omega}{\partial \operatorname{vec}(W^{(1)})}.\end{aligned}\]</span></p>
+<p>The matrix gradient is obtained by transposing the row derivative and reshaping: <span class="math inline">\(\nabla_{W^{(1)}}J=\operatorname{unvec}_{H\times d}((\partial J/\partial\operatorname{vec}(W^{(1)}))^T)\)</span>. Working backward through Step 3, first propagate the output error through <span class="math inline">\(\underline z^{(2)}=A^{(1)}\underline w^{(2)}+b^{(2)}\underline 1_N\)</span>. For a perturbation of <span class="math inline">\(A^{(1)}\)</span> alone,</p>
+<p><span class="math display">\[d\underline z^{(2)}=(dA^{(1)})\underline w^{(2)}\]</span></p>
+<p><span class="math display">\[dL=(\underline\delta^{(2)})^T(dA^{(1)})\underline w^{(2)}=\langle\underline\delta^{(2)}(\underline w^{(2)})^T,dA^{(1)}\rangle_F.\]</span></p>
+<p>Therefore <span class="math inline">\(\nabla_{A^{(1)}}L=\underline\delta^{(2)}(\underline w^{(2)})^T\in\mathbb R^{N\times H}\)</span>.</p>
+<p>Next, reverse Step 2: <span class="math inline">\(dA^{(1)}=\operatorname{ReLU}'(Z^{(1)})\odot dZ^{(1)}\)</span>. Multiplication by the ReLU mask in the differential therefore multiplies the upstream gradient by the same mask. Define the hidden error signal:</p>
+<p><span class="math display">\[\boxed{\Delta^{(1)}\equiv\nabla_{Z^{(1)}}L=\left[\underline\delta^{(2)}(\underline w^{(2)})^T\right]\odot\operatorname{ReLU}'(Z^{(1)})}\]</span></p>
+<p>Shape: <span class="math inline">\((N\times1)(1\times H)\longrightarrow N\times H\)</span>.</p>
+<p>Finally reverse Step 1: <span class="math inline">\(dZ^{(1)}=X(dW^{(1)})^T\)</span> when only the hidden weights vary. Using the Frobenius inner product and cyclic invariance of trace,</p>
+<p><span class="math display">\[\begin{aligned}dL&amp;=\langle\Delta^{(1)},X(dW^{(1)})^T\rangle_F\\ &amp;=\operatorname{tr}((\Delta^{(1)})^T X(dW^{(1)})^T)\\ &amp;=\langle(\Delta^{(1)})^TX,dW^{(1)}\rangle_F.\end{aligned}\]</span></p>
+<p>The penalty differential is <span class="math inline">\(d\Omega=\lambda\langle W^{(1)},dW^{(1)}\rangle_F\)</span>. Hence</p>
+<p><span class="math display">\[\boxed{\nabla_{W^{(1)}}J=(\Delta^{(1)})^TX+\lambda W^{(1)}}\]</span></p>
+<p>Shape: <span class="math inline">\((H\times N)(N\times d)+(H\times d)=H\times d\)</span>.</p>
+</section>
+<section id="hidden-biases-nabla_underline-b1j" class="level3">
+<h3 class="anchored" data-anchor-id="hidden-biases-nabla_underline-b1j">7.4 Hidden biases — <span class="math inline">\(\nabla_{\underline b^{(1)}}J\)</span></h3>
+<p><strong>Full chain rule.</strong> The hidden bias enters the same computational path as the hidden weights, but has no direct penalty:</p>
+<p><span class="math display">\[\begin{aligned}\frac{\partial J}{\partial \underline b^{(1)}}={}&amp;\frac{\partial L}{\partial\underline r}\frac{\partial\underline r}{\partial\underline{\hat y}}\frac{\partial\underline{\hat y}}{\partial\underline z^{(2)}}\frac{\partial\underline z^{(2)}}{\partial\operatorname{vec}(A^{(1)})}\\ &amp;\cdot\frac{\partial\operatorname{vec}(A^{(1)})}{\partial\operatorname{vec}(Z^{(1)})}\frac{\partial\operatorname{vec}(Z^{(1)})}{\partial \underline b^{(1)}}.\end{aligned}\]</span></p>
+<p>The column gradient is <span class="math inline">\(\nabla_{\underline b^{(1)}}J=(\partial J/\partial\underline b^{(1)})^T\)</span>. Reuse <span class="math inline">\(\Delta^{(1)}\)</span>. For Step 1, holding everything else constant,</p>
+<p><span class="math display">\[dZ^{(1)}=\underline 1_N(d\underline b^{(1)})^T.\]</span></p>
+<p><span class="math display">\[\begin{aligned}dL&amp;=\langle\Delta^{(1)},\underline 1_N(d\underline b^{(1)})^T\rangle_F\\ &amp;=\left((\Delta^{(1)})^T\underline 1_N\right)^T d\underline b^{(1)}.\end{aligned}\]</span></p>
+<p><span class="math display">\[\boxed{\nabla_{\underline b^{(1)}}J=(\Delta^{(1)})^T\underline 1_N}\]</span></p>
+<p>Shape: <span class="math inline">\((H\times N)(N\times1)=H\times1\)</span>.</p>
+</section>
+</section>
+<section id="backpropagation-summary" class="level2">
+<h2 class="anchored" data-anchor-id="backpropagation-summary">8. Backpropagation summary</h2>
 <div class="deriv-intro deriv-ml">
-<p>The factor <span class="math inline">\(1/N\)</span> is already present in the output error signal. Dividing the hidden or output gradients by <span class="math inline">\(N\)</span> again would be incorrect.</p>
+<p><strong>Two error signals, four parameter gradients</strong></p>
+<p><span class="math display">\[\underline\delta^{(2)}=-\frac{2}{N}\underline r\odot\operatorname{ReLU}'(\underline z^{(2)})\]</span> <span class="math display">\[\Delta^{(1)}=\left[\underline\delta^{(2)}(\underline w^{(2)})^T\right]\odot\operatorname{ReLU}'(Z^{(1)})\]</span></p>
+<p><span class="math display">\[\boxed{\begin{aligned}\nabla_{\underline w^{(2)}}J&amp;=(A^{(1)})^T\underline\delta^{(2)}+\lambda\underline w^{(2)}\\ \frac{\partial J}{\partial b^{(2)}}&amp;=\underline 1_N^T\underline\delta^{(2)}\\ \nabla_{W^{(1)}}J&amp;=(\Delta^{(1)})^TX+\lambda W^{(1)}\\ \nabla_{\underline b^{(1)}}J&amp;=(\Delta^{(1)})^T\underline 1_N\end{aligned}}\]</span></p>
+<p>The factor <span class="math inline">\(1/N\)</span> is already included in the output error signal. Do not divide the gradients by <span class="math inline">\(N\)</span> a second time. The direct regularization gradient applies only to weights.</p>
 </div>
-</section>
-</section>
-<section id="full-batch-gradient-descent" class="level2">
-<h2 class="anchored" data-anchor-id="full-batch-gradient-descent">7. Full-batch gradient descent</h2>
-<p>For a scalar parameter <span class="math inline">\(\theta\)</span>, a small perturbation <span class="math inline">\(h\)</span> changes the objective approximately by <span class="math inline">\(J(\theta+h)-J(\theta)\approx h\,\partial J/\partial\theta\)</span>. Choosing <span class="math inline">\(h=-\eta\partial J/\partial\theta\)</span> makes this first-order change nonpositive. The vector generalization is <span class="math inline">\(\underline\theta_{t+1}=\underline\theta_t-\eta\nabla_{\underline\theta}J\)</span>, where <span class="math inline">\(\underline\theta\in\mathbb R^{273\times1}\)</span> stacks all parameters. This is a local first-order argument, not a guarantee that arbitrary learning rates decrease the objective.</p>
-<p>Apply this rule to all parameter arrays using gradients from the same forward pass:</p>
-<p><span class="math display">\[W^{(1)}_{t+1}=W^{(1)}_t-\eta\nabla_{W^{(1)}}J\]</span> <span class="math display">\[\underline b^{(1)}_{t+1}=\underline b^{(1)}_t-\eta\nabla_{\underline b^{(1)}}J\]</span> <span class="math display">\[\underline w^{(2)}_{t+1}=\underline w^{(2)}_t-\eta\nabla_{\underline w^{(2)}}J\]</span> <span class="math display">\[b^{(2)}_{t+1}=b^{(2)}_t-\eta\frac{\partial J}{\partial b^{(2)}}.\]</span></p>
+<section id="training-procedure" class="level3">
+<h3 class="anchored" data-anchor-id="training-procedure">Training procedure</h3>
 <p>Each update uses all <span class="math inline">\(N\)</span> training observations, rather than a single observation or mini-batch. Initialization draws hidden weights from a normal distribution with standard deviation <span class="math inline">\(\sqrt{2/d}\)</span> and output weights with standard deviation <span class="math inline">\(\sqrt{1/H}\)</span>. Hidden biases begin at zero and the output bias at the training target mean.</p>
 <p>The selected 16-unit network uses <span class="math inline">\(\eta=0.001\)</span>, <span class="math inline">\(\lambda=0.0005\)</span> and seed 10. The retained checkpoint is the one with lowest validation MSE (iteration 53,934); the test donors are reserved for final evaluation. Early stopping monitors validation MSE, while gradient updates minimize the training objective.</p>
 </section>
+</section>
 <section id="translation-into-numpy" class="level2">
-<h2 class="anchored" data-anchor-id="translation-into-numpy">8. Translation into NumPy</h2>
+<h2 class="anchored" data-anchor-id="translation-into-numpy">9. Translation into NumPy</h2>
 <p>Our mathematical <span class="math inline">\(W^{(1)}\)</span> is <span class="math inline">\(H\times d\)</span>; the stored <code>W1</code> is its transpose, <span class="math inline">\(d\times H\)</span>. This is a storage convention, not a different network. The following excerpts follow the original training implementation.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Forward propagation</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>Z1 <span class="op">=</span> X <span class="op">@</span> W1 <span class="op">+</span> b1.T</span>
@@ -510,7 +603,7 @@ window.Quarto = {
 <p>Here <code>@</code> is matrix multiplication and <code>*</code> is elementwise multiplication (or scalar multiplication). Boolean masks implement the chosen ReLU derivative. No automatic differentiation or neural-network framework is required.</p>
 </section>
 <section id="what-the-model-does-and-does-not-learn" class="level2">
-<h2 class="anchored" data-anchor-id="what-the-model-does-and-does-not-learn">9. What the model does and does not learn</h2>
+<h2 class="anchored" data-anchor-id="what-the-model-does-and-does-not-learn">10. What the model does and does not learn</h2>
 <p>The trained parameters encode statistical relationships in the training data rather than an explicit membrane mechanism. The output ReLU enforces nonnegativity but does not impose a physiological upper limit, and it can have zero gradient for negative preactivations. Predictions outside the training distribution may be unreliable. Donor-disjoint evaluation measures generalization to unseen donors in this dataset, not necessarily other species or experimental protocols.</p>
 <p><a href="./index.html#interactive-model-explorer">Return to the interactive explorer</a> · <a href="./biophysical-model.html">Derive the biophysical model</a></p>
 
