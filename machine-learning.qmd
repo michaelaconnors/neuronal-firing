@@ -65,159 +65,256 @@ Its derivative is 1 for $z>0$ and 0 for $z<0$. At zero the classical derivative 
 
 ## 3. Forward propagation — one observation
 
-For hidden unit $j$, the affine transformation is
+The simplified network below has three inputs and two hidden units to make every connection visible. Our actual network has the same structure with $d=15$ and $H=16$.
 
-$$z_j^{(1)}=\sum_{k=1}^{d}W_{jk}^{(1)}x_k+b_j^{(1)}.$$
+![](images/neuronal-firing/forward-labeled-v12.svg){fig-alt="Three input nodes, two hidden units with individual incoming weights and biases, and one output unit with two weights and a bias; each unit separates preactivation and ReLU activation." width="100%"}
 
-Stacking the $H$ scalar equations gives
+### Step 1 — Hidden-layer affine transformation
+
+The input is a column vector $\underline x\in\mathbb R^{d\times1}$. Each row of $W^{(1)}$ specifies the incoming weights of a hidden unit. The matrix-vector product computes all hidden preactivations together; the bias vector translates the result.
 
 $$\boxed{\underline z^{(1)}=W^{(1)}\underline x+\underline b^{(1)}}$$
 
-with $\underline z^{(1)}\in\mathbb R^{H\times1}$, since $(H\times d)(d\times1)=H\times1$.
+$$ (H\times d)(d\times1)+(H\times1)\longrightarrow H\times1 $$
 
-Apply the activation function:
+### Step 2 — Hidden-layer activation
 
 $$\boxed{\underline a^{(1)}=\operatorname{ReLU}(\underline z^{(1)})}$$
 
-where $\underline a^{(1)}\in\mathbb R^{H\times1}$. The output unit then forms a weighted sum:
+Both $\underline z^{(1)}$ and $\underline a^{(1)}$ belong to $\mathbb R^{H\times1}$. ReLU is applied separately to each entry.
 
-$$z^{(2)}=\sum_{j=1}^H w_j^{(2)}a_j^{(1)}+b^{(2)}$$
+### Step 3 — Output-layer affine transformation
 
-or equivalently
+The output weights form an inner product with the hidden activations, followed by a scalar bias:
 
 $$\boxed{z^{(2)}=(\underline w^{(2)})^T\underline a^{(1)}+b^{(2)}}$$
 
-where $z^{(2)}\in\mathbb R$. Finally,
+$$ (1\times H)(H\times1)+1\longrightarrow 1 $$
 
-$$\boxed{\hat y=\operatorname{ReLU}(z^{(2)})}.$$
+### Step 4 — Output-layer activation
 
-These four equations are the complete inference calculation, after preprocessing. The network predicts rate, not individual spike times or membrane voltage.
+$$\boxed{\hat y=\operatorname{ReLU}(z^{(2)})}$$
+
+Here $z^{(2)}\in\mathbb R$ and $\hat y\in\mathbb R_{\ge0}$. These four equations are the complete inference calculation after preprocessing. The network predicts firing rate, not spike times or membrane voltage.
 
 ## 4. Forward propagation — full batch
 
-Stacking the observations into rows of $X$ lets us evaluate all sweeps simultaneously. Transposing the single-observation hidden equation gives $\underline z_i^{(1)T}=\underline x_i^T(W^{(1)})^T+\underline b^{(1)T}$.
+Place each input column vector transposed into a row of $X$. The same weights and biases act on every row. With $\underline 1_N\in\mathbb R^{N\times1}$, the outer product $\underline 1_N(\underline b^{(1)})^T$ repeats the hidden bias row across all observations.
+
+**Step 1**
 
 $$\boxed{Z^{(1)}=X(W^{(1)})^T+\underline 1_N(\underline b^{(1)})^T}$$
+**Step 2**
 
-$$A^{(1)}=\operatorname{ReLU}(Z^{(1)})$$
+$$\boxed{A^{(1)}=\operatorname{ReLU}(Z^{(1)})}$$
+**Step 3**
 
-$$\underline z^{(2)}=A^{(1)}\underline w^{(2)}+b^{(2)}\underline 1_N$$
+$$\boxed{\underline z^{(2)}=A^{(1)}\underline w^{(2)}+b^{(2)}\underline 1_N}$$
+**Step 4**
 
-$$\underline{\hat y}=\operatorname{ReLU}(\underline z^{(2)}).$$
+$$\boxed{\underline{\hat y}=\operatorname{ReLU}(\underline z^{(2)})}$$
 
-| Intermediate | Space |
-|---|---|
-| $Z^{(1)},A^{(1)}$ | $\mathbb R^{N\times H}$ |
-| $\underline z^{(2)},\underline{\hat y}$ | $\mathbb R^{N\times1}$ |
+| Intermediate | Meaning | Space |
+|---|---|---|
+| $Z^{(1)}$ | Hidden preactivations | $\mathbb R^{N\times H}$ |
+| $A^{(1)}$ | Hidden activations | $\mathbb R^{N\times H}$ |
+| $\underline z^{(2)}$ | Output preactivations | $\mathbb R^{N\times1}$ |
+| $\underline{\hat y}$ | Predicted firing rates | $\mathbb R_{\ge0}^{N\times1}$ |
 
-The outer product with $\underline 1_N$ repeats the hidden bias row for each observation. The NumPy implementation performs this operation using broadcasting.
+## 5. Construct the objective function
 
-## 5. Loss and regularization
+Let $\underline r=\underline y-\underline{\hat y}\in\mathbb R^{N\times1}$ be the residual vector. Its squared Euclidean norm is its inner product with itself. Dividing by the number of observations gives mean squared error:
 
-Define the residual vector $\underline r=\underline y-\underline{\hat y}\in\mathbb R^{N\times1}$. Mean squared error is
+$$L=\frac{1}{N}\underline r^T\underline r=\frac{1}{N}\|\underline y-\underline{\hat y}\|_2^2.$$
 
-$$L=\frac{1}{N}\sum_{i=1}^N(y_i-\hat y_i)^2=\frac{1}{N}\underline r^T\underline r.$$
+We add an $L_2$ weight penalty, using the Frobenius norm for the matrix and the Euclidean norm for the vector:
 
-To discourage large weights, add an $L_2$ penalty:
+$$\Omega=\frac{\lambda}{2}\left(\|W^{(1)}\|_F^2+\|\underline w^{(2)}\|_2^2\right).$$
 
-$$\Omega=\frac{\lambda}{2}\left(\|W^{(1)}\|_F^2+\|\underline w^{(2)}\|_2^2\right),$$
+The squared Frobenius norm is $\|W\|_F^2=\operatorname{tr}(W^TW)$. Biases are not penalized. The factor $1/2$ is intentional and matches the training code; $\Omega$ is not divided by $N$.
 
-where $\|W\|_F^2=\sum_{j,k}W_{jk}^2$ and $\|\underline w\|_2^2=\sum_jw_j^2$. Thus the scalar objective is
+$$\boxed{J(W^{(1)},\underline b^{(1)},\underline w^{(2)},b^{(2)})=L+\Omega}$$
 
-$$\boxed{J=L+\Omega}.$$
+To expose the dependencies, define the batch prediction map
 
-Biases are not penalized. The factor $1/2$ cancels the factor 2 upon differentiation; the penalty is not divided by $N$ in this implementation. Validation checkpoint selection uses MSE, not the regularized objective.
+$$\underline{\hat y}=\operatorname{ReLU}\!\left(\operatorname{ReLU}\!\left(X(W^{(1)})^T+\underline 1_N(\underline b^{(1)})^T\right)\underline w^{(2)}+b^{(2)}\underline 1_N\right).$$
 
-## 6. Backpropagation
+The objective is a scalar function of all 273 trainable parameters; $X$, $\underline y$, and $\lambda$ are held fixed during differentiation. Each weight affects $J$ through both the prediction map and its direct regularization term.
 
-![](images/neuronal-firing/backprop.svg){fig-alt="Forward flow from inputs to hidden activations and prediction to loss, with backward gradients from loss to output and hidden layers." width="100%"}
+## 6. Optimization and gradient descent
 
-Backpropagation is repeated application of the chain rule. We first differentiate the loss with respect to the output preactivation, then propagate its sensitivity to the hidden layer. Let $\odot$ denote elementwise multiplication. For a matrix, the gradient has the same shape as the matrix and contains the derivative with respect to each entry.
+Collect the four parameter blocks into a single column vector, with $\operatorname{vec}$ stacking matrix columns:
 
-### 6.1 Output error signal
+$$\underline\theta=\begin{bmatrix}\operatorname{vec}(W^{(1)})\\\underline b^{(1)}\\\underline w^{(2)}\\b^{(2)}\end{bmatrix}\in\mathbb R^{273\times1}.$$
 
-For observation $i$,
+Our optimization problem is
 
-$$\frac{\partial L}{\partial\hat y_i}=-\frac{2}{N}(y_i-\hat y_i).$$
+$$\boxed{\underline\theta^*\in\underset{\underline\theta\in\mathbb R^{273}}{\operatorname{argmin}}\ J(\underline\theta)}$$
 
-Since $\hat y_i=\operatorname{ReLU}(z_i^{(2)})$,
+We use full-batch gradient descent, with learning rate $\eta>0$:
 
-$$\delta_i^{(2)}\equiv\frac{\partial L}{\partial z_i^{(2)}}=\frac{\partial L}{\partial\hat y_i}\frac{\partial\hat y_i}{\partial z_i^{(2)}}=-\frac{2}{N}r_i\operatorname{ReLU}'(z_i^{(2)}).$$
+$$\boxed{\underline\theta_{\mathrm{new}}\leftarrow\underline\theta_{\mathrm{old}}-\eta\nabla_{\underline\theta}J(\underline\theta_{\mathrm{old}})}$$
 
-Stacking these derivatives:
+The gradient consists of four blocks:
 
-$$\boxed{\underline\delta^{(2)}=-\frac{2}{N}\underline r\odot\operatorname{ReLU}'(\underline z^{(2)})}\qquad(N\times1).$$
+$$\nabla_{\underline\theta}J=\begin{bmatrix}\operatorname{vec}(\nabla_{W^{(1)}}J)\\\nabla_{\underline b^{(1)}}J\\\nabla_{\underline w^{(2)}}J\\\partial J/\partial b^{(2)}\end{bmatrix}.$$
 
-Equivalently the Jacobian of the elementwise output activation is diagonal with entries $\operatorname{ReLU}'(z_i^{(2)})$. Multiplying by that Jacobian is exactly the elementwise product above; we need not allocate it.
+Equivalently, calculate all four gradients at the old parameters, then perform the following assignments simultaneously:
 
-### 6.2 Output weight and bias gradients
+$$\begin{aligned}W^{(1)}&\leftarrow W^{(1)}-\eta\nabla_{W^{(1)}}J\\\underline b^{(1)}&\leftarrow\underline b^{(1)}-\eta\nabla_{\underline b^{(1)}}J\\\underline w^{(2)}&\leftarrow\underline w^{(2)}-\eta\nabla_{\underline w^{(2)}}J\\b^{(2)}&\leftarrow b^{(2)}-\eta\frac{\partial J}{\partial b^{(2)}}.\end{aligned}$$
 
-From $z_i^{(2)}=\sum_j A_{ij}^{(1)}w_j^{(2)}+b^{(2)}$,
+Our task is to calculate these four gradients. Gradient descent is our chosen optimization algorithm; it does not guarantee a global minimum of this nonconvex objective.
 
-$$\frac{\partial z_i^{(2)}}{\partial w_j^{(2)}}=A_{ij}^{(1)},\qquad\frac{\partial z_i^{(2)}}{\partial b^{(2)}}=1.$$
+## 7. Backpropagation — mapping the chain rule
 
-Summing contributions from all observations and differentiating the penalty gives
+![](images/neuronal-firing/backprop-v11.svg){fig-alt="Vertical computational graph showing the numbered forward operations, weights and biases, loss and backward gradient paths." width="100%"}
 
-$$\frac{\partial J}{\partial w_j^{(2)}}=\sum_i\delta_i^{(2)}A_{ij}^{(1)}+\lambda w_j^{(2)}.$$
+### Mathematical reference: derivative, differential and gradient
 
-$$\boxed{\nabla_{\underline w^{(2)}}J=(A^{(1)})^T\underline\delta^{(2)}+\lambda\underline w^{(2)}}\qquad(H\times1).$$
+Let $f:U\to V$ be differentiable at $x$, where $U,V$ are finite-dimensional real vector spaces (or the domain is an open subset of $U$). The derivative at $x$ is a linear map:
 
-$$\boxed{\frac{\partial J}{\partial b^{(2)}}=\underline 1_N^T\underline\delta^{(2)}}\qquad\text{(scalar)}.$$
+$$Df(x):U\to V,\qquad Df(x)\in\mathcal L(U,V).$$
 
-### 6.3 Hidden error signal
+Applied to an input differential $dx\in U$, it produces an output differential $df\in V$:
 
-A hidden activation influences the output through its corresponding output weight:
+$$\boxed{df=Df(x)[dx]}$$
 
-$$\frac{\partial z_i^{(2)}}{\partial A_{ij}^{(1)}}=w_j^{(2)},\qquad\frac{\partial A_{ij}^{(1)}}{\partial Z_{ij}^{(1)}}=\operatorname{ReLU}'(Z_{ij}^{(1)}).$$
+This is an exact relation defining the differential, not an assertion that the finite change in $f$ equals its differential.
 
-The chain rule gives
+For $\underline f:\mathbb R^m\to\mathbb R^n$, in standard coordinates this linear map is represented by the Jacobian:
 
-$$\Delta_{ij}^{(1)}\equiv\frac{\partial L}{\partial Z_{ij}^{(1)}}=\delta_i^{(2)}w_j^{(2)}\operatorname{ReLU}'(Z_{ij}^{(1)}).$$
+$$\frac{\partial\underline f}{\partial\underline x}=\begin{bmatrix}\frac{\partial f_1}{\partial x_1}&\cdots&\frac{\partial f_1}{\partial x_m}\\\vdots&\ddots&\vdots\\\frac{\partial f_n}{\partial x_1}&\cdots&\frac{\partial f_n}{\partial x_m}\end{bmatrix}\in\mathbb R^{n\times m}.$$
 
-The outer product of the output error vector and output weight row supplies one sensitivity for every sweep and hidden unit:
+$$d\underline f=\frac{\partial\underline f}{\partial\underline x}\,d\underline x.$$
 
-$$\boxed{\Delta^{(1)}=\left[\underline\delta^{(2)}(\underline w^{(2)})^T\right]\odot\operatorname{ReLU}'(Z^{(1)})}\qquad(N\times H).$$
+For a scalar-valued function $f:\mathbb R^m\to\mathbb R$ (such as our loss or objective), the derivative is represented by a row vector. Under the standard Euclidean inner product the gradient is its transpose:
 
-The penalty does not depend directly on preactivations, so these error signals propagate the data loss only.
+$$\boxed{\nabla_{\underline x}f=\left(\frac{\partial f}{\partial\underline x}\right)^T\in\mathbb R^{m\times1}}$$
 
-### 6.4 Hidden weight and bias gradients
+$$\boxed{df=\frac{\partial f}{\partial\underline x}d\underline x=(\nabla_{\underline x}f)^T d\underline x}$$
 
-Because $Z_{ij}^{(1)}=\sum_k X_{ik}W_{jk}^{(1)}+b_j^{(1)}$,
+For a matrix argument $Q$, use column-stacked coordinates $\operatorname{vec}(Q)$ for the Jacobian. The matrix gradient is the reshaped column gradient, equivalently defined by $df=\langle\nabla_Q f,dQ\rangle_F$, where $\langle U,V\rangle_F=\operatorname{tr}(U^TV)$.
 
-$$\frac{\partial Z_{ij}^{(1)}}{\partial W_{jk}^{(1)}}=X_{ik},\qquad\frac{\partial Z_{ij}^{(1)}}{\partial b_j^{(1)}}=1.$$
+### Chain rule
 
-For a particular hidden weight,
+Let $\underline y=f(\underline x)$ and $\underline z=g(\underline y)$, with dimensions $m,n,p$ respectively. Composing their differential maps gives
 
-$$\frac{\partial J}{\partial W_{jk}^{(1)}}=\sum_i\Delta_{ij}^{(1)}X_{ik}+\lambda W_{jk}^{(1)}.$$
+$$d\underline z=\frac{\partial\underline z}{\partial\underline y}d\underline y=\frac{\partial\underline z}{\partial\underline y}\frac{\partial\underline y}{\partial\underline x}d\underline x.$$
 
-The full matrix gradient, in our mathematical convention, is
+Thus
 
-$$\boxed{\nabla_{W^{(1)}}J=(\Delta^{(1)})^TX+\lambda W^{(1)}}\qquad(H\times d).$$
+$$\boxed{\underbrace{\frac{\partial\underline z}{\partial\underline x}}_{p\times m}=\underbrace{\frac{\partial\underline z}{\partial\underline y}}_{p\times n}\underbrace{\frac{\partial\underline y}{\partial\underline x}}_{n\times m}}$$
 
-Similarly, summing the error for each hidden unit across observations gives
+The apparent cancellation of intermediate variables is a mnemonic for composition, not literal division. We use partial notation for the chain rules below and differentials to evaluate matrix-valued factors without constructing enormous Jacobians. At ReLU kinks, we use the chosen derivative convention described in Section 2.
 
-$$\boxed{\nabla_{\underline b^{(1)}}J=(\Delta^{(1)})^T\underline 1_N}\qquad(H\times1).$$
+### 7.1 Output weights — $\nabla_{\underline w^{(2)}}J$
+
+**Full chain rule.** The output weights influence the loss through the output preactivation and prediction; the penalty provides a second, direct path.
+
+$$\begin{aligned}\nabla_{\underline w^{(2)}}J={}&\left(\frac{\partial L}{\partial\underline r}\frac{\partial\underline r}{\partial\underline{\hat y}}\frac{\partial\underline{\hat y}}{\partial\underline z^{(2)}}\frac{\partial\underline z^{(2)}}{\partial\underline w^{(2)}}\right)^T\\&+\nabla_{\underline w^{(2)}}\Omega.\end{aligned}$$
+
+Evaluate the individual factors, following the graph backward through Steps 4 and 3:
+
+$$\frac{\partial L}{\partial\underline r}=\frac{2}{N}\underline r^T,\qquad \frac{\partial\underline r}{\partial\underline{\hat y}}=-I_N.$$
+
+Let $\underline m^{(2)}=\operatorname{ReLU}'(\underline z^{(2)})$. The remaining factors are
+
+$$\frac{\partial\underline{\hat y}}{\partial\underline z^{(2)}}=\operatorname{diag}(\underline m^{(2)}),\qquad \frac{\partial\underline z^{(2)}}{\partial\underline w^{(2)}}=A^{(1)}.$$
+
+The direct penalty gradient is $\nabla_{\underline w^{(2)}}\Omega=\lambda\underline w^{(2)}$. Substitution gives
+
+$$\nabla_{\underline w^{(2)}}J=\left[-\frac{2}{N}\underline r^T\operatorname{diag}(\underline m^{(2)})A^{(1)}\right]^T+\lambda\underline w^{(2)}.$$
+
+The repeated chain-rule factors up to the output preactivation define the output error signal:
+
+$$\begin{aligned}\underline\delta^{(2)}&\equiv\nabla_{\underline z^{(2)}}L\\&=\left(\frac{\partial L}{\partial\underline r}\frac{\partial\underline r}{\partial\underline{\hat y}}\frac{\partial\underline{\hat y}}{\partial\underline z^{(2)}}\right)^T\\&=-\frac{2}{N}\underline r\odot\operatorname{ReLU}'(\underline z^{(2)}).\end{aligned}$$
+
+Here $\odot$ denotes elementwise multiplication and $\underline\delta^{(2)}\in\mathbb R^{N\times1}$. Thus the weight gradient simplifies to
+
+$$\boxed{\nabla_{\underline w^{(2)}}J=(A^{(1)})^T\underline\delta^{(2)}+\lambda\underline w^{(2)}}$$
+
+Shape: $(H\times N)(N\times1)+(H\times1)=H\times1$.
+
+### 7.2 Output bias — $\partial J/\partial b^{(2)}$
+
+**Full chain rule.** There is no direct penalty term for the bias:
+
+$$\frac{\partial J}{\partial b^{(2)}}=\frac{\partial L}{\partial\underline r}\frac{\partial\underline r}{\partial\underline{\hat y}}\frac{\partial\underline{\hat y}}{\partial\underline z^{(2)}}\frac{\partial\underline z^{(2)}}{\partial b^{(2)}}.$$
+
+Reuse $\underline\delta^{(2)}$ from Step 4. For Step 3, $\partial\underline z^{(2)}/\partial b^{(2)}=\underline 1_N$, so
+
+$$\frac{\partial J}{\partial b^{(2)}}=(\underline\delta^{(2)})^T\underline 1_N.$$
+
+$$\boxed{\frac{\partial J}{\partial b^{(2)}}=\underline 1_N^T\underline\delta^{(2)}}$$
+
+Shape: $(1\times N)(N\times1)=1\times1$, identified with a scalar.
+
+### 7.3 Hidden weights — $\nabla_{W^{(1)}}J$
+
+**Full chain rule.** The hidden weights influence the loss through both layers:
+
+$$\begin{aligned}\frac{\partial J}{\partial \operatorname{vec}(W^{(1)})}={}&\frac{\partial L}{\partial\underline r}\frac{\partial\underline r}{\partial\underline{\hat y}}\frac{\partial\underline{\hat y}}{\partial\underline z^{(2)}}\frac{\partial\underline z^{(2)}}{\partial\operatorname{vec}(A^{(1)})}\\ &\cdot\frac{\partial\operatorname{vec}(A^{(1)})}{\partial\operatorname{vec}(Z^{(1)})}\frac{\partial\operatorname{vec}(Z^{(1)})}{\partial \operatorname{vec}(W^{(1)})}+\frac{\partial\Omega}{\partial \operatorname{vec}(W^{(1)})}.\end{aligned}$$
+
+The matrix gradient is obtained by transposing the row derivative and reshaping: $\nabla_{W^{(1)}}J=\operatorname{unvec}_{H\times d}((\partial J/\partial\operatorname{vec}(W^{(1)}))^T)$. Working backward through Step 3, first propagate the output error through $\underline z^{(2)}=A^{(1)}\underline w^{(2)}+b^{(2)}\underline 1_N$. For a perturbation of $A^{(1)}$ alone,
+
+$$d\underline z^{(2)}=(dA^{(1)})\underline w^{(2)}$$
+
+$$dL=(\underline\delta^{(2)})^T(dA^{(1)})\underline w^{(2)}=\langle\underline\delta^{(2)}(\underline w^{(2)})^T,dA^{(1)}\rangle_F.$$
+
+Therefore $\nabla_{A^{(1)}}L=\underline\delta^{(2)}(\underline w^{(2)})^T\in\mathbb R^{N\times H}$.
+
+Next, reverse Step 2: $dA^{(1)}=\operatorname{ReLU}'(Z^{(1)})\odot dZ^{(1)}$. Multiplication by the ReLU mask in the differential therefore multiplies the upstream gradient by the same mask. Define the hidden error signal:
+
+$$\boxed{\Delta^{(1)}\equiv\nabla_{Z^{(1)}}L=\left[\underline\delta^{(2)}(\underline w^{(2)})^T\right]\odot\operatorname{ReLU}'(Z^{(1)})}$$
+
+Shape: $(N\times1)(1\times H)\longrightarrow N\times H$.
+
+Finally reverse Step 1: $dZ^{(1)}=X(dW^{(1)})^T$ when only the hidden weights vary. Using the Frobenius inner product and cyclic invariance of trace,
+
+$$\begin{aligned}dL&=\langle\Delta^{(1)},X(dW^{(1)})^T\rangle_F\\ &=\operatorname{tr}((\Delta^{(1)})^T X(dW^{(1)})^T)\\ &=\langle(\Delta^{(1)})^TX,dW^{(1)}\rangle_F.\end{aligned}$$
+
+The penalty differential is $d\Omega=\lambda\langle W^{(1)},dW^{(1)}\rangle_F$. Hence
+
+$$\boxed{\nabla_{W^{(1)}}J=(\Delta^{(1)})^TX+\lambda W^{(1)}}$$
+
+Shape: $(H\times N)(N\times d)+(H\times d)=H\times d$.
+
+### 7.4 Hidden biases — $\nabla_{\underline b^{(1)}}J$
+
+**Full chain rule.** The hidden bias enters the same computational path as the hidden weights, but has no direct penalty:
+
+$$\begin{aligned}\frac{\partial J}{\partial \underline b^{(1)}}={}&\frac{\partial L}{\partial\underline r}\frac{\partial\underline r}{\partial\underline{\hat y}}\frac{\partial\underline{\hat y}}{\partial\underline z^{(2)}}\frac{\partial\underline z^{(2)}}{\partial\operatorname{vec}(A^{(1)})}\\ &\cdot\frac{\partial\operatorname{vec}(A^{(1)})}{\partial\operatorname{vec}(Z^{(1)})}\frac{\partial\operatorname{vec}(Z^{(1)})}{\partial \underline b^{(1)}}.\end{aligned}$$
+
+The column gradient is $\nabla_{\underline b^{(1)}}J=(\partial J/\partial\underline b^{(1)})^T$. Reuse $\Delta^{(1)}$. For Step 1, holding everything else constant,
+
+$$dZ^{(1)}=\underline 1_N(d\underline b^{(1)})^T.$$
+
+$$\begin{aligned}dL&=\langle\Delta^{(1)},\underline 1_N(d\underline b^{(1)})^T\rangle_F\\ &=\left((\Delta^{(1)})^T\underline 1_N\right)^T d\underline b^{(1)}.\end{aligned}$$
+
+$$\boxed{\nabla_{\underline b^{(1)}}J=(\Delta^{(1)})^T\underline 1_N}$$
+
+Shape: $(H\times N)(N\times1)=H\times1$.
+
+## 8. Backpropagation summary
 
 ::: {.deriv-intro .deriv-ml}
-The factor $1/N$ is already present in the output error signal. Dividing the hidden or output gradients by $N$ again would be incorrect.
+**Two error signals, four parameter gradients**
+
+$$\underline\delta^{(2)}=-\frac{2}{N}\underline r\odot\operatorname{ReLU}'(\underline z^{(2)})$$
+$$\Delta^{(1)}=\left[\underline\delta^{(2)}(\underline w^{(2)})^T\right]\odot\operatorname{ReLU}'(Z^{(1)})$$
+
+$$\boxed{\begin{aligned}\nabla_{\underline w^{(2)}}J&=(A^{(1)})^T\underline\delta^{(2)}+\lambda\underline w^{(2)}\\ \frac{\partial J}{\partial b^{(2)}}&=\underline 1_N^T\underline\delta^{(2)}\\ \nabla_{W^{(1)}}J&=(\Delta^{(1)})^TX+\lambda W^{(1)}\\ \nabla_{\underline b^{(1)}}J&=(\Delta^{(1)})^T\underline 1_N\end{aligned}}$$
+
+The factor $1/N$ is already included in the output error signal. Do not divide the gradients by $N$ a second time. The direct regularization gradient applies only to weights.
 :::
 
-## 7. Full-batch gradient descent
-
-For a scalar parameter $\theta$, a small perturbation $h$ changes the objective approximately by $J(\theta+h)-J(\theta)\approx h\,\partial J/\partial\theta$. Choosing $h=-\eta\partial J/\partial\theta$ makes this first-order change nonpositive. The vector generalization is $\underline\theta_{t+1}=\underline\theta_t-\eta\nabla_{\underline\theta}J$, where $\underline\theta\in\mathbb R^{273\times1}$ stacks all parameters. This is a local first-order argument, not a guarantee that arbitrary learning rates decrease the objective.
-
-Apply this rule to all parameter arrays using gradients from the same forward pass:
-
-$$W^{(1)}_{t+1}=W^{(1)}_t-\eta\nabla_{W^{(1)}}J$$
-$$\underline b^{(1)}_{t+1}=\underline b^{(1)}_t-\eta\nabla_{\underline b^{(1)}}J$$
-$$\underline w^{(2)}_{t+1}=\underline w^{(2)}_t-\eta\nabla_{\underline w^{(2)}}J$$
-$$b^{(2)}_{t+1}=b^{(2)}_t-\eta\frac{\partial J}{\partial b^{(2)}}.$$
+### Training procedure
 
 Each update uses all $N$ training observations, rather than a single observation or mini-batch. Initialization draws hidden weights from a normal distribution with standard deviation $\sqrt{2/d}$ and output weights with standard deviation $\sqrt{1/H}$. Hidden biases begin at zero and the output bias at the training target mean.
 
 The selected 16-unit network uses $\eta=0.001$, $\lambda=0.0005$ and seed 10. The retained checkpoint is the one with lowest validation MSE (iteration 53,934); the test donors are reserved for final evaluation. Early stopping monitors validation MSE, while gradient updates minimize the training objective.
 
-## 8. Translation into NumPy
+## 9. Translation into NumPy
 
 Our mathematical $W^{(1)}$ is $H\times d$; the stored `W1` is its transpose, $d\times H$. This is a storage convention, not a different network. The following excerpts follow the original training implementation.
 
@@ -248,7 +345,7 @@ b2 = b2 - eta * grad_b2
 
 Here `@` is matrix multiplication and `*` is elementwise multiplication (or scalar multiplication). Boolean masks implement the chosen ReLU derivative. No automatic differentiation or neural-network framework is required.
 
-## 9. What the model does and does not learn
+## 10. What the model does and does not learn
 
 The trained parameters encode statistical relationships in the training data rather than an explicit membrane mechanism. The output ReLU enforces nonnegativity but does not impose a physiological upper limit, and it can have zero gradient for negative preactivations. Predictions outside the training distribution may be unreliable. Donor-disjoint evaluation measures generalization to unseen donors in this dataset, not necessarily other species or experimental protocols.
 
