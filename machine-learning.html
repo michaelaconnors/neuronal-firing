@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Machine learning model – Modeling Neuronal Excitability</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-977c00f727d934aaf92f33c3e4ecd871.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="neuronal-firing-v7.css">
+<link rel="stylesheet" href="derivations.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Modeling Neuronal Excitability</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Overview</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#prediction-problem-and-notation" id="toc-prediction-problem-and-notation" class="nav-link active" data-scroll-target="#prediction-problem-and-notation">1. Prediction problem and notation</a>
+  <ul class="collapse">
+  <li><a href="#inputs-and-preprocessing" id="toc-inputs-and-preprocessing" class="nav-link" data-scroll-target="#inputs-and-preprocessing">Inputs and preprocessing</a></li>
+  </ul></li>
+  <li><a href="#architecture" id="toc-architecture" class="nav-link" data-scroll-target="#architecture">2. Architecture</a></li>
+  <li><a href="#forward-propagation-one-observation" id="toc-forward-propagation-one-observation" class="nav-link" data-scroll-target="#forward-propagation-one-observation">3. Forward propagation — one observation</a></li>
+  <li><a href="#forward-propagation-full-batch" id="toc-forward-propagation-full-batch" class="nav-link" data-scroll-target="#forward-propagation-full-batch">4. Forward propagation — full batch</a></li>
+  <li><a href="#loss-and-regularization" id="toc-loss-and-regularization" class="nav-link" data-scroll-target="#loss-and-regularization">5. Loss and regularization</a></li>
+  <li><a href="#backpropagation" id="toc-backpropagation" class="nav-link" data-scroll-target="#backpropagation">6. Backpropagation</a>
+  <ul class="collapse">
+  <li><a href="#output-error-signal" id="toc-output-error-signal" class="nav-link" data-scroll-target="#output-error-signal">6.1 Output error signal</a></li>
+  <li><a href="#output-weight-and-bias-gradients" id="toc-output-weight-and-bias-gradients" class="nav-link" data-scroll-target="#output-weight-and-bias-gradients">6.2 Output weight and bias gradients</a></li>
+  <li><a href="#hidden-error-signal" id="toc-hidden-error-signal" class="nav-link" data-scroll-target="#hidden-error-signal">6.3 Hidden error signal</a></li>
+  <li><a href="#hidden-weight-and-bias-gradients" id="toc-hidden-weight-and-bias-gradients" class="nav-link" data-scroll-target="#hidden-weight-and-bias-gradients">6.4 Hidden weight and bias gradients</a></li>
+  </ul></li>
+  <li><a href="#full-batch-gradient-descent" id="toc-full-batch-gradient-descent" class="nav-link" data-scroll-target="#full-batch-gradient-descent">7. Full-batch gradient descent</a></li>
+  <li><a href="#translation-into-numpy" id="toc-translation-into-numpy" class="nav-link" data-scroll-target="#translation-into-numpy">8. Translation into NumPy</a></li>
+  <li><a href="#what-the-model-does-and-does-not-learn" id="toc-what-the-model-does-and-does-not-learn" class="nav-link" data-scroll-target="#what-the-model-does-and-does-not-learn">9. What the model does and does not learn</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Machine learning model</h1>
+<p class="subtitle lead">From forward propagation to full-batch gradient descent</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a href="./index.html">← Project overview</a> · <a href="./biophysical-model.html">Biophysical derivation</a></p>
+<div class="deriv-intro deriv-ml">
+<p><strong>15 inputs → 16 hidden units → 1 output · 273 trainable parameters</strong></p>
+<p>A shallow, fully connected (dense) neural network with ReLU activation functions, mean squared error, <span class="math inline">\(L_2\)</span> regularization and full-batch gradient descent. Every operation was implemented explicitly in NumPy, including backpropagation.</p>
+</div>
+<section id="prediction-problem-and-notation" class="level2">
+<h2 class="anchored" data-anchor-id="prediction-problem-and-notation">1. Prediction problem and notation</h2>
+<p>For each one-second current injection, let <span class="math inline">\(y_i\)</span> denote the experimentally observed firing rate in Hz. We predict a nonnegative scalar <span class="math inline">\(\hat y_i\)</span> from electrophysiological measurements and stimulus amplitude. Zero-spike observations are included.</p>
+<p>Throughout this derivation, lowercase underlined symbols denote column vectors, uppercase symbols denote matrices, and ordinary lowercase symbols denote scalars. Parenthesized superscripts denote layers, not powers.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Mathematical space or value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(N\)</span></td>
+<td>Number of training sweeps</td>
+<td><span class="math inline">\(26{,}616\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(d\)</span></td>
+<td>Input dimension</td>
+<td><span class="math inline">\(15\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(H\)</span></td>
+<td>Hidden-layer width</td>
+<td><span class="math inline">\(16\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\underline{x}_i\)</span></td>
+<td>Preprocessed input for sweep <span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(\mathbb R^{d\times1}\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(y_i,\hat y_i\)</span></td>
+<td>Observed and predicted rate</td>
+<td><span class="math inline">\(\mathbb R_{\ge 0}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(X\)</span></td>
+<td>Design matrix, row <span class="math inline">\(i\)</span> is <span class="math inline">\(\underline{x}_i^T\)</span></td>
+<td><span class="math inline">\(\mathbb R^{N\times d}\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\underline y\)</span></td>
+<td>Observed rates</td>
+<td><span class="math inline">\(\mathbb R^{N\times1}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\underline{1}_N\)</span></td>
+<td>Column vector of ones</td>
+<td><span class="math inline">\(\mathbb R^{N\times1}\)</span></td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\eta\)</span></td>
+<td>Learning rate</td>
+<td><span class="math inline">\(\mathbb R_{&gt;0}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\lambda\)</span></td>
+<td>Regularization strength</td>
+<td><span class="math inline">\(\mathbb R_{\ge0}\)</span></td>
+</tr>
+</tbody>
+</table>
+<section id="inputs-and-preprocessing" class="level3">
+<h3 class="anchored" data-anchor-id="inputs-and-preprocessing">Inputs and preprocessing</h3>
+<p>The 15 features are injected current, resting potential, input resistance, membrane time constant, sag, brief-pulse threshold current, brief-pulse threshold voltage, peak voltage, fast trough voltage, upstroke/downstroke ratio, ramp threshold voltage, ramp peak voltage, ramp fast trough voltage, ramp upstroke/downstroke ratio and a binary missing-ramp indicator.</p>
+<p>Missing ramp measurements are imputed using training medians. For each of the 14 numerical features, let <span class="math inline">\(u_{ij}\)</span> denote the raw or imputed value, and <span class="math inline">\(\mu_j,\sigma_j\)</span> its training-set mean and standard deviation. The network input is</p>
+<p><span class="math display">\[x_{ij}=\frac{u_{ij}-\mu_j}{\sigma_j}.\]</span></p>
+<p>The binary indicator is not standardized. The validation and test sets use the same training-derived preprocessing parameters; no statistics are fitted on held-out donors.</p>
+</section>
+</section>
+<section id="architecture" class="level2">
+<h2 class="anchored" data-anchor-id="architecture">2. Architecture</h2>
+<p><img src="images/neuronal-firing/derivation-network.svg" class="img-fluid" style="width:100.0%" alt="All fifteen inputs connect to sixteen hidden ReLU units, which connect to a single ReLU firing rate output."></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Meaning</th>
+<th>Space</th>
+<th style="text-align: right;">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(W^{(1)}\)</span></td>
+<td>Hidden weights, row <span class="math inline">\(j\)</span> contains weights into unit <span class="math inline">\(j\)</span></td>
+<td><span class="math inline">\(\mathbb R^{H\times d}\)</span></td>
+<td style="text-align: right;">240</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\underline b^{(1)}\)</span></td>
+<td>Hidden biases</td>
+<td><span class="math inline">\(\mathbb R^{H\times1}\)</span></td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\underline w^{(2)}\)</span></td>
+<td>Output weights</td>
+<td><span class="math inline">\(\mathbb R^{H\times1}\)</span></td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(b^{(2)}\)</span></td>
+<td>Output bias</td>
+<td><span class="math inline">\(\mathbb R\)</span></td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td><strong>Total</strong></td>
+<td></td>
+<td style="text-align: right;"><strong>273</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The activation function is</p>
+<p><span class="math display">\[\operatorname{ReLU}(z)=\max(0,z).\]</span></p>
+<p>Its derivative is 1 for <span class="math inline">\(z&gt;0\)</span> and 0 for <span class="math inline">\(z&lt;0\)</span>. At zero the classical derivative does not exist; our implementation chooses 0. ReLU and its derivative are applied elementwise to arrays. Hidden ReLU introduces nonlinearity; output ReLU prevents negative firing rates.</p>
+</section>
+<section id="forward-propagation-one-observation" class="level2">
+<h2 class="anchored" data-anchor-id="forward-propagation-one-observation">3. Forward propagation — one observation</h2>
+<p>For hidden unit <span class="math inline">\(j\)</span>, the affine transformation is</p>
+<p><span class="math display">\[z_j^{(1)}=\sum_{k=1}^{d}W_{jk}^{(1)}x_k+b_j^{(1)}.\]</span></p>
+<p>Stacking the <span class="math inline">\(H\)</span> scalar equations gives</p>
+<p><span class="math display">\[\boxed{\underline z^{(1)}=W^{(1)}\underline x+\underline b^{(1)}}\]</span></p>
+<p>with <span class="math inline">\(\underline z^{(1)}\in\mathbb R^{H\times1}\)</span>, since <span class="math inline">\((H\times d)(d\times1)=H\times1\)</span>.</p>
+<p>Apply the activation function:</p>
+<p><span class="math display">\[\boxed{\underline a^{(1)}=\operatorname{ReLU}(\underline z^{(1)})}\]</span></p>
+<p>where <span class="math inline">\(\underline a^{(1)}\in\mathbb R^{H\times1}\)</span>. The output unit then forms a weighted sum:</p>
+<p><span class="math display">\[z^{(2)}=\sum_{j=1}^H w_j^{(2)}a_j^{(1)}+b^{(2)}\]</span></p>
+<p>or equivalently</p>
+<p><span class="math display">\[\boxed{z^{(2)}=(\underline w^{(2)})^T\underline a^{(1)}+b^{(2)}}\]</span></p>
+<p>where <span class="math inline">\(z^{(2)}\in\mathbb R\)</span>. Finally,</p>
+<p><span class="math display">\[\boxed{\hat y=\operatorname{ReLU}(z^{(2)})}.\]</span></p>
+<p>These four equations are the complete inference calculation, after preprocessing. The network predicts rate, not individual spike times or membrane voltage.</p>
+</section>
+<section id="forward-propagation-full-batch" class="level2">
+<h2 class="anchored" data-anchor-id="forward-propagation-full-batch">4. Forward propagation — full batch</h2>
+<p>Stacking the observations into rows of <span class="math inline">\(X\)</span> lets us evaluate all sweeps simultaneously. Transposing the single-observation hidden equation gives <span class="math inline">\(\underline z_i^{(1)T}=\underline x_i^T(W^{(1)})^T+\underline b^{(1)T}\)</span>.</p>
+<p><span class="math display">\[\boxed{Z^{(1)}=X(W^{(1)})^T+\underline 1_N(\underline b^{(1)})^T}\]</span></p>
+<p><span class="math display">\[A^{(1)}=\operatorname{ReLU}(Z^{(1)})\]</span></p>
+<p><span class="math display">\[\underline z^{(2)}=A^{(1)}\underline w^{(2)}+b^{(2)}\underline 1_N\]</span></p>
+<p><span class="math display">\[\underline{\hat y}=\operatorname{ReLU}(\underline z^{(2)}).\]</span></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Intermediate</th>
+<th>Space</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(Z^{(1)},A^{(1)}\)</span></td>
+<td><span class="math inline">\(\mathbb R^{N\times H}\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\underline z^{(2)},\underline{\hat y}\)</span></td>
+<td><span class="math inline">\(\mathbb R^{N\times1}\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The outer product with <span class="math inline">\(\underline 1_N\)</span> repeats the hidden bias row for each observation. The NumPy implementation performs this operation using broadcasting.</p>
+</section>
+<section id="loss-and-regularization" class="level2">
+<h2 class="anchored" data-anchor-id="loss-and-regularization">5. Loss and regularization</h2>
+<p>Define the residual vector <span class="math inline">\(\underline r=\underline y-\underline{\hat y}\in\mathbb R^{N\times1}\)</span>. Mean squared error is</p>
+<p><span class="math display">\[L=\frac{1}{N}\sum_{i=1}^N(y_i-\hat y_i)^2=\frac{1}{N}\underline r^T\underline r.\]</span></p>
+<p>To discourage large weights, add an <span class="math inline">\(L_2\)</span> penalty:</p>
+<p><span class="math display">\[\Omega=\frac{\lambda}{2}\left(\|W^{(1)}\|_F^2+\|\underline w^{(2)}\|_2^2\right),\]</span></p>
+<p>where <span class="math inline">\(\|W\|_F^2=\sum_{j,k}W_{jk}^2\)</span> and <span class="math inline">\(\|\underline w\|_2^2=\sum_jw_j^2\)</span>. Thus the scalar objective is</p>
+<p><span class="math display">\[\boxed{J=L+\Omega}.\]</span></p>
+<p>Biases are not penalized. The factor <span class="math inline">\(1/2\)</span> cancels the factor 2 upon differentiation; the penalty is not divided by <span class="math inline">\(N\)</span> in this implementation. Validation checkpoint selection uses MSE, not the regularized objective.</p>
+</section>
+<section id="backpropagation" class="level2">
+<h2 class="anchored" data-anchor-id="backpropagation">6. Backpropagation</h2>
+<p><img src="images/neuronal-firing/backprop.svg" class="img-fluid" style="width:100.0%" alt="Forward flow from inputs to hidden activations and prediction to loss, with backward gradients from loss to output and hidden layers."></p>
+<p>Backpropagation is repeated application of the chain rule. We first differentiate the loss with respect to the output preactivation, then propagate its sensitivity to the hidden layer. Let <span class="math inline">\(\odot\)</span> denote elementwise multiplication. For a matrix, the gradient has the same shape as the matrix and contains the derivative with respect to each entry.</p>
+<section id="output-error-signal" class="level3">
+<h3 class="anchored" data-anchor-id="output-error-signal">6.1 Output error signal</h3>
+<p>For observation <span class="math inline">\(i\)</span>,</p>
+<p><span class="math display">\[\frac{\partial L}{\partial\hat y_i}=-\frac{2}{N}(y_i-\hat y_i).\]</span></p>
+<p>Since <span class="math inline">\(\hat y_i=\operatorname{ReLU}(z_i^{(2)})\)</span>,</p>
+<p><span class="math display">\[\delta_i^{(2)}\equiv\frac{\partial L}{\partial z_i^{(2)}}=\frac{\partial L}{\partial\hat y_i}\frac{\partial\hat y_i}{\partial z_i^{(2)}}=-\frac{2}{N}r_i\operatorname{ReLU}'(z_i^{(2)}).\]</span></p>
+<p>Stacking these derivatives:</p>
+<p><span class="math display">\[\boxed{\underline\delta^{(2)}=-\frac{2}{N}\underline r\odot\operatorname{ReLU}'(\underline z^{(2)})}\qquad(N\times1).\]</span></p>
+<p>Equivalently the Jacobian of the elementwise output activation is diagonal with entries <span class="math inline">\(\operatorname{ReLU}'(z_i^{(2)})\)</span>. Multiplying by that Jacobian is exactly the elementwise product above; we need not allocate it.</p>
+</section>
+<section id="output-weight-and-bias-gradients" class="level3">
+<h3 class="anchored" data-anchor-id="output-weight-and-bias-gradients">6.2 Output weight and bias gradients</h3>
+<p>From <span class="math inline">\(z_i^{(2)}=\sum_j A_{ij}^{(1)}w_j^{(2)}+b^{(2)}\)</span>,</p>
+<p><span class="math display">\[\frac{\partial z_i^{(2)}}{\partial w_j^{(2)}}=A_{ij}^{(1)},\qquad\frac{\partial z_i^{(2)}}{\partial b^{(2)}}=1.\]</span></p>
+<p>Summing contributions from all observations and differentiating the penalty gives</p>
+<p><span class="math display">\[\frac{\partial J}{\partial w_j^{(2)}}=\sum_i\delta_i^{(2)}A_{ij}^{(1)}+\lambda w_j^{(2)}.\]</span></p>
+<p><span class="math display">\[\boxed{\nabla_{\underline w^{(2)}}J=(A^{(1)})^T\underline\delta^{(2)}+\lambda\underline w^{(2)}}\qquad(H\times1).\]</span></p>
+<p><span class="math display">\[\boxed{\frac{\partial J}{\partial b^{(2)}}=\underline 1_N^T\underline\delta^{(2)}}\qquad\text{(scalar)}.\]</span></p>
+</section>
+<section id="hidden-error-signal" class="level3">
+<h3 class="anchored" data-anchor-id="hidden-error-signal">6.3 Hidden error signal</h3>
+<p>A hidden activation influences the output through its corresponding output weight:</p>
+<p><span class="math display">\[\frac{\partial z_i^{(2)}}{\partial A_{ij}^{(1)}}=w_j^{(2)},\qquad\frac{\partial A_{ij}^{(1)}}{\partial Z_{ij}^{(1)}}=\operatorname{ReLU}'(Z_{ij}^{(1)}).\]</span></p>
+<p>The chain rule gives</p>
+<p><span class="math display">\[\Delta_{ij}^{(1)}\equiv\frac{\partial L}{\partial Z_{ij}^{(1)}}=\delta_i^{(2)}w_j^{(2)}\operatorname{ReLU}'(Z_{ij}^{(1)}).\]</span></p>
+<p>The outer product of the output error vector and output weight row supplies one sensitivity for every sweep and hidden unit:</p>
+<p><span class="math display">\[\boxed{\Delta^{(1)}=\left[\underline\delta^{(2)}(\underline w^{(2)})^T\right]\odot\operatorname{ReLU}'(Z^{(1)})}\qquad(N\times H).\]</span></p>
+<p>The penalty does not depend directly on preactivations, so these error signals propagate the data loss only.</p>
+</section>
+<section id="hidden-weight-and-bias-gradients" class="level3">
+<h3 class="anchored" data-anchor-id="hidden-weight-and-bias-gradients">6.4 Hidden weight and bias gradients</h3>
+<p>Because <span class="math inline">\(Z_{ij}^{(1)}=\sum_k X_{ik}W_{jk}^{(1)}+b_j^{(1)}\)</span>,</p>
+<p><span class="math display">\[\frac{\partial Z_{ij}^{(1)}}{\partial W_{jk}^{(1)}}=X_{ik},\qquad\frac{\partial Z_{ij}^{(1)}}{\partial b_j^{(1)}}=1.\]</span></p>
+<p>For a particular hidden weight,</p>
+<p><span class="math display">\[\frac{\partial J}{\partial W_{jk}^{(1)}}=\sum_i\Delta_{ij}^{(1)}X_{ik}+\lambda W_{jk}^{(1)}.\]</span></p>
+<p>The full matrix gradient, in our mathematical convention, is</p>
+<p><span class="math display">\[\boxed{\nabla_{W^{(1)}}J=(\Delta^{(1)})^TX+\lambda W^{(1)}}\qquad(H\times d).\]</span></p>
+<p>Similarly, summing the error for each hidden unit across observations gives</p>
+<p><span class="math display">\[\boxed{\nabla_{\underline b^{(1)}}J=(\Delta^{(1)})^T\underline 1_N}\qquad(H\times1).\]</span></p>
+<div class="deriv-intro deriv-ml">
+<p>The factor <span class="math inline">\(1/N\)</span> is already present in the output error signal. Dividing the hidden or output gradients by <span class="math inline">\(N\)</span> again would be incorrect.</p>
+</div>
+</section>
+</section>
+<section id="full-batch-gradient-descent" class="level2">
+<h2 class="anchored" data-anchor-id="full-batch-gradient-descent">7. Full-batch gradient descent</h2>
+<p>For a scalar parameter <span class="math inline">\(\theta\)</span>, a small perturbation <span class="math inline">\(h\)</span> changes the objective approximately by <span class="math inline">\(J(\theta+h)-J(\theta)\approx h\,\partial J/\partial\theta\)</span>. Choosing <span class="math inline">\(h=-\eta\partial J/\partial\theta\)</span> makes this first-order change nonpositive. The vector generalization is <span class="math inline">\(\underline\theta_{t+1}=\underline\theta_t-\eta\nabla_{\underline\theta}J\)</span>, where <span class="math inline">\(\underline\theta\in\mathbb R^{273\times1}\)</span> stacks all parameters. This is a local first-order argument, not a guarantee that arbitrary learning rates decrease the objective.</p>
+<p>Apply this rule to all parameter arrays using gradients from the same forward pass:</p>
+<p><span class="math display">\[W^{(1)}_{t+1}=W^{(1)}_t-\eta\nabla_{W^{(1)}}J\]</span> <span class="math display">\[\underline b^{(1)}_{t+1}=\underline b^{(1)}_t-\eta\nabla_{\underline b^{(1)}}J\]</span> <span class="math display">\[\underline w^{(2)}_{t+1}=\underline w^{(2)}_t-\eta\nabla_{\underline w^{(2)}}J\]</span> <span class="math display">\[b^{(2)}_{t+1}=b^{(2)}_t-\eta\frac{\partial J}{\partial b^{(2)}}.\]</span></p>
+<p>Each update uses all <span class="math inline">\(N\)</span> training observations, rather than a single observation or mini-batch. Initialization draws hidden weights from a normal distribution with standard deviation <span class="math inline">\(\sqrt{2/d}\)</span> and output weights with standard deviation <span class="math inline">\(\sqrt{1/H}\)</span>. Hidden biases begin at zero and the output bias at the training target mean.</p>
+<p>The selected 16-unit network uses <span class="math inline">\(\eta=0.001\)</span>, <span class="math inline">\(\lambda=0.0005\)</span> and seed 10. The retained checkpoint is the one with lowest validation MSE (iteration 53,934); the test donors are reserved for final evaluation. Early stopping monitors validation MSE, while gradient updates minimize the training objective.</p>
+</section>
+<section id="translation-into-numpy" class="level2">
+<h2 class="anchored" data-anchor-id="translation-into-numpy">8. Translation into NumPy</h2>
+<p>Our mathematical <span class="math inline">\(W^{(1)}\)</span> is <span class="math inline">\(H\times d\)</span>; the stored <code>W1</code> is its transpose, <span class="math inline">\(d\times H\)</span>. This is a storage convention, not a different network. The following excerpts follow the original training implementation.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Forward propagation</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>Z1 <span class="op">=</span> X <span class="op">@</span> W1 <span class="op">+</span> b1.T</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>A1 <span class="op">=</span> np.maximum(<span class="dv">0</span>, Z1)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>z2 <span class="op">=</span> A1 <span class="op">@</span> w2 <span class="op">+</span> b2</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>y_hat <span class="op">=</span> np.maximum(<span class="dv">0</span>, z2)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Backpropagation</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>N <span class="op">=</span> X.shape[<span class="dv">0</span>]</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> y <span class="op">-</span> y_hat</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>delta2 <span class="op">=</span> (<span class="op">-</span><span class="dv">2</span> <span class="op">/</span> N) <span class="op">*</span> r <span class="op">*</span> (z2 <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>Delta1 <span class="op">=</span> (delta2 <span class="op">@</span> w2.T) <span class="op">*</span> (Z1 <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>grad_w2 <span class="op">=</span> A1.T <span class="op">@</span> delta2 <span class="op">+</span> lam <span class="op">*</span> w2</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>grad_b2 <span class="op">=</span> <span class="bu">float</span>(np.<span class="bu">sum</span>(delta2))</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>grad_W1 <span class="op">=</span> X.T <span class="op">@</span> Delta1 <span class="op">+</span> lam <span class="op">*</span> W1</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>grad_b1 <span class="op">=</span> np.<span class="bu">sum</span>(Delta1, axis<span class="op">=</span><span class="dv">0</span>, keepdims<span class="op">=</span><span class="va">True</span>).T</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Simultaneous parameter update using the calculated gradients</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>W1 <span class="op">=</span> W1 <span class="op">-</span> eta <span class="op">*</span> grad_W1</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>b1 <span class="op">=</span> b1 <span class="op">-</span> eta <span class="op">*</span> grad_b1</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>w2 <span class="op">=</span> w2 <span class="op">-</span> eta <span class="op">*</span> grad_w2</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>b2 <span class="op">=</span> b2 <span class="op">-</span> eta <span class="op">*</span> grad_b2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Here <code>@</code> is matrix multiplication and <code>*</code> is elementwise multiplication (or scalar multiplication). Boolean masks implement the chosen ReLU derivative. No automatic differentiation or neural-network framework is required.</p>
+</section>
+<section id="what-the-model-does-and-does-not-learn" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-model-does-and-does-not-learn">9. What the model does and does not learn</h2>
+<p>The trained parameters encode statistical relationships in the training data rather than an explicit membrane mechanism. The output ReLU enforces nonnegativity but does not impose a physiological upper limit, and it can have zero gradient for negative preactivations. Predictions outside the training distribution may be unreliable. Donor-disjoint evaluation measures generalization to unseen donors in this dataset, not necessarily other species or experimental protocols.</p>
+<p><a href="./index.html#interactive-model-explorer">Return to the interactive explorer</a> · <a href="./biophysical-model.html">Derive the biophysical model</a></p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/michaelaconnors\.github\.io\/neuronal-firing\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

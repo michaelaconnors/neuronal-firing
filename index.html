@@ -182,6 +182,11 @@ COMPUTATIONAL NEUROSCIENCE · MACHINE LEARNING
 <strong>1,288</strong><span>Mouse donors</span>
 </div>
 </div>
+<div class="nf-card">
+<p><strong>Data source · Allen Institute for Brain Science</strong></p>
+<p>This independent investigation uses publicly available Patch-seq electrophysiological recordings from excitatory and inhibitory neurons in the mouse visual cortex.</p>
+<p><a href="https://celltypes.brain-map.org/">Allen Brain Map</a> · <a href="https://doi.org/10.1016/j.cell.2020.09.057">Original inhibitory study</a> · <a href="https://doi.org/10.1038/s41586-026-10424-8">Original excitatory study</a></p>
+</div>
 <section id="the-research-question" class="level2">
 <h2 class="anchored" data-anchor-id="the-research-question">01 · The research question</h2>
 <p><strong>Given a neuron’s electrophysiological properties and a one-second constant current injection, how accurately can we predict its firing rate?</strong></p>
@@ -197,6 +202,7 @@ COMPUTATIONAL NEUROSCIENCE · MACHINE LEARNING
 <p><em>Mechanistic approach · Leaky integrate-and-fire</em></p>
 <p><img src="images/neuronal-firing/circuit.svg" class="img-fluid" style="width:100.0%" alt="Parallel membrane capacitance and leak resistance with reversal potential and injected current"></p>
 <p>A passive electrical circuit describes membrane voltage; a threshold and reset rule converts voltage dynamics into spike events.</p>
+<p><a href="./biophysical-model.html">Full mathematical derivation →</a></p>
 <details class="nf-details">
 <summary>
 Model assumptions &amp; mathematics
@@ -217,6 +223,7 @@ Model assumptions &amp; mathematics
 <p><em>Data-driven approach · 15 → 16 → 1 neural network</em></p>
 <p><img src="images/neuronal-firing/network.svg" class="img-fluid" style="width:100.0%" alt="Fully connected 15-input, 16-hidden-unit, one-output neural network"></p>
 <p>A fully connected network learns a nonlinear mapping from measured electrophysiological properties and injected current to firing rate.</p>
+<p><a href="./machine-learning.html">Full mathematical derivation →</a></p>
 <details class="nf-details">
 <summary>
 Model architecture &amp; mathematics
@@ -258,7 +265,7 @@ Model architecture &amp; mathematics
 <p id="nf-window-note" class="nf-note"></p>
 <p class="nf-note">Dashed horizontal line: spike threshold. Amber shading: 2 ms post-spike interval (illustrative only for ML). Peak and trough shape does not change the LIF calculation. The network was trained on one-second firing responses, not arbitrary stimulus durations or voltage traces.</p>
 </div>
-<script src="model/neuronal-firing-v7.js" defer=""></script>
+<script src="model/neuronal-firing-v8.js" defer=""></script>
 </section>
 <section id="how-well-do-the-models-perform" class="level2">
 <h2 class="anchored" data-anchor-id="how-well-do-the-models-perform">04 · How well do the models perform?</h2>
@@ -361,16 +368,17 @@ Explore predicted versus observed firing rates
 <h3 class="anchored" data-anchor-id="data-and-preprocessing">Data and preprocessing</h3>
 <p>Dataset integration, verification and donor-level partitioning.</p>
 </section>
-<section id="biophysical-and-machine-learning-models" class="level3 nf-card">
-<h3 class="anchored" data-anchor-id="biophysical-and-machine-learning-models">Biophysical and machine learning models</h3>
-<p>First-principles derivations, forward propagation and optimization.</p>
+<section id="mathematical-derivations" class="level3 nf-card">
+<h3 class="anchored" data-anchor-id="mathematical-derivations">Mathematical derivations</h3>
+<p><a href="./biophysical-model.html">Biophysical model — leaky integrate-and-fire</a></p>
+<p><a href="./machine-learning.html">Machine learning model — neural network and backpropagation</a></p>
 </section>
 <section id="results-and-discussion" class="level3 nf-card">
 <h3 class="anchored" data-anchor-id="results-and-discussion">Results and discussion</h3>
 <p>Detailed evaluation, residuals and limitations.</p>
 </section>
 </div>
-<p><em>Detailed pages are in development.</em></p>
+<p><em>Biological background, data and detailed results pages are in development.</em></p>
 
 
 </section>

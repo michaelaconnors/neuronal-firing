@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Biophysical model – Modeling Neuronal Excitability</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-977c00f727d934aaf92f33c3e4ecd871.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="neuronal-firing-v7.css">
+<link rel="stylesheet" href="derivations.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Modeling Neuronal Excitability</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Overview</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#membrane-as-an-electrical-circuit" id="toc-membrane-as-an-electrical-circuit" class="nav-link active" data-scroll-target="#membrane-as-an-electrical-circuit">1. Membrane as an electrical circuit</a>
+  <ul class="collapse">
+  <li><a href="#assumptions" id="toc-assumptions" class="nav-link" data-scroll-target="#assumptions">Assumptions</a></li>
+  </ul></li>
+  <li><a href="#derive-the-membrane-differential-equation" id="toc-derive-the-membrane-differential-equation" class="nav-link" data-scroll-target="#derive-the-membrane-differential-equation">2. Derive the membrane differential equation</a></li>
+  <li><a href="#steady-state-and-the-time-constant" id="toc-steady-state-and-the-time-constant" class="nav-link" data-scroll-target="#steady-state-and-the-time-constant">3. Steady state and the time constant</a></li>
+  <li><a href="#solve-the-ode" id="toc-solve-the-ode" class="nav-link" data-scroll-target="#solve-the-ode">4. Solve the ODE</a></li>
+  <li><a href="#introduce-spike-generation" id="toc-introduce-spike-generation" class="nav-link" data-scroll-target="#introduce-spike-generation">5. Introduce spike generation</a>
+  <ul class="collapse">
+  <li><a href="#threshold-reachability" id="toc-threshold-reachability" class="nav-link" data-scroll-target="#threshold-reachability">5.1 Threshold reachability</a></li>
+  <li><a href="#time-until-the-first-spike" id="toc-time-until-the-first-spike" class="nav-link" data-scroll-target="#time-until-the-first-spike">5.2 Time until the first spike</a></li>
+  <li><a href="#subsequent-spikes" id="toc-subsequent-spikes" class="nav-link" data-scroll-target="#subsequent-spikes">5.3 Subsequent spikes</a></li>
+  </ul></li>
+  <li><a href="#derive-finite-stimulus-firing-rate" id="toc-derive-finite-stimulus-firing-rate" class="nav-link" data-scroll-target="#derive-finite-stimulus-firing-rate">6. Derive finite-stimulus firing rate</a></li>
+  <li><a href="#mapping-the-equations-to-experimental-units" id="toc-mapping-the-equations-to-experimental-units" class="nav-link" data-scroll-target="#mapping-the-equations-to-experimental-units">7. Mapping the equations to experimental units</a>
+  <ul class="collapse">
+  <li><a href="#worked-example" id="toc-worked-example" class="nav-link" data-scroll-target="#worked-example">Worked example</a></li>
+  </ul></li>
+  <li><a href="#implementation" id="toc-implementation" class="nav-link" data-scroll-target="#implementation">8. Implementation</a></li>
+  <li><a href="#scope-and-limitations" id="toc-scope-and-limitations" class="nav-link" data-scroll-target="#scope-and-limitations">9. Scope and limitations</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Biophysical model</h1>
+<p class="subtitle lead">Deriving the leaky integrate-and-fire model from membrane electrodynamics</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a href="./index.html">← Project overview</a> · <a href="./machine-learning.html">Machine learning derivation</a></p>
+<div class="deriv-intro deriv-bio">
+<p><strong>Parallel RC circuit · Analytical integration · Threshold and reset</strong></p>
+<p>We derive a firing-rate prediction from passive membrane dynamics and an explicit spike-generation rule, using a one-second constant current injection and a fixed 2 ms refractory period.</p>
+</div>
+<section id="membrane-as-an-electrical-circuit" class="level2">
+<h2 class="anchored" data-anchor-id="membrane-as-an-electrical-circuit">1. Membrane as an electrical circuit</h2>
+<p>The lipid bilayer separates charge and is represented by a capacitance. Passive ion movement is represented by a leak conductance with a reversal potential. In the lumped, isopotential approximation, these branches share the same membrane voltage. Positive injected current is inward (depolarizing); positive leak current is outward.</p>
+<p><img src="images/neuronal-firing/derivation-circuit.svg" class="img-fluid" style="width:100.0%" alt="Current injected into a membrane node divides into a capacitor branch and a resistor with a leak reversal potential source."></p>
+<p>All electrical variables here are scalars. We use consistent SI units for the derivation, then convert to experimental units for implementation.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Definition</th>
+<th>Units / domain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(V_m\)</span></td>
+<td>Intracellular minus extracellular voltage</td>
+<td>V, real</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(E_L\)</span></td>
+<td>Effective leak reversal potential</td>
+<td>V, real</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(R_m\)</span></td>
+<td>Effective membrane resistance</td>
+<td>Ω, positive</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(g_L=1/R_m\)</span></td>
+<td>Leak conductance</td>
+<td>S, positive</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(C_m\)</span></td>
+<td>Membrane capacitance</td>
+<td>F, positive</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(I_{\rm inj}\)</span></td>
+<td>Injected current</td>
+<td>A, real</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(I_C,I_L\)</span></td>
+<td>Capacitive and outward leak currents</td>
+<td>A, real</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\tau=R_mC_m\)</span></td>
+<td>Membrane time constant</td>
+<td>s, positive</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(V_0\)</span></td>
+<td>Voltage at start of an integration interval</td>
+<td>V, real</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(V_{\rm th}\)</span></td>
+<td>Spike threshold</td>
+<td>V, real</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(V_{\rm reset}\)</span></td>
+<td>Reset voltage</td>
+<td>V, real</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(t_{\rm ref}\)</span></td>
+<td>Refractory interval</td>
+<td>s, nonnegative</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(T\)</span></td>
+<td>Stimulus duration</td>
+<td>s, positive</td>
+</tr>
+</tbody>
+</table>
+<section id="assumptions" class="level3">
+<h3 class="anchored" data-anchor-id="assumptions">Assumptions</h3>
+<p>The membrane is treated as a single compartment with constant <span class="math inline">\(R_m\)</span>, <span class="math inline">\(C_m\)</span> and <span class="math inline">\(E_L\)</span>. There is no explicit voltage-dependent conductance or spatial voltage gradient. The current is constant during the stimulus. At zero injected current, the resting voltage is assumed to be the leak equilibrium: <span class="math inline">\(E_L=V_{\rm rest}\)</span>. This is an effective model, not a claim that all actual resting ionic currents vanish individually.</p>
+</section>
+</section>
+<section id="derive-the-membrane-differential-equation" class="level2">
+<h2 class="anchored" data-anchor-id="derive-the-membrane-differential-equation">2. Derive the membrane differential equation</h2>
+<p>Kirchhoff’s current law expresses conservation of charge at the membrane node:</p>
+<p><span class="math display">\[I_{\rm inj}=I_C+I_L.\]</span></p>
+<p>For a constant capacitance, <span class="math inline">\(Q=C_mV_m\)</span>. Therefore</p>
+<p><span class="math display">\[I_C=\frac{dQ}{dt}=C_m\frac{dV_m}{dt}.\]</span></p>
+<p>The voltage drop across the leak resistor is <span class="math inline">\(V_m-E_L\)</span>, not simply <span class="math inline">\(V_m\)</span>. By Ohm’s law,</p>
+<p><span class="math display">\[I_L=\frac{V_m-E_L}{R_m}=g_L(V_m-E_L).\]</span></p>
+<p>Substituting both constitutive equations into current conservation gives</p>
+<p><span class="math display">\[I_{\rm inj}=C_m\frac{dV_m}{dt}+g_L(V_m-E_L).\]</span></p>
+<p>Rearrange and divide by <span class="math inline">\(C_m&gt;0\)</span>:</p>
+<p><span class="math display">\[\boxed{\frac{dV_m}{dt}=\frac{I_{\rm inj}}{C_m}-\frac{g_L}{C_m}(V_m-E_L)}.\]</span></p>
+<p>This is a first-order linear ordinary differential equation. The two terms represent charging by injected current and discharge (or charge, depending on voltage) through the leak pathway.</p>
+</section>
+<section id="steady-state-and-the-time-constant" class="level2">
+<h2 class="anchored" data-anchor-id="steady-state-and-the-time-constant">3. Steady state and the time constant</h2>
+<p>At steady state the capacitive current is zero because the voltage is constant. The entire injected current is balanced by leak current:</p>
+<p><span class="math display">\[0=I_{\rm inj}-g_L(V_\infty-E_L).\]</span></p>
+<p>Solving for the equilibrium voltage,</p>
+<p><span class="math display">\[\boxed{V_\infty=E_L+\frac{I_{\rm inj}}{g_L}=E_L+I_{\rm inj}R_m}.\]</span></p>
+<p>Define the time constant <span class="math inline">\(\tau=C_m/g_L=R_mC_m\)</span>. Then</p>
+<p><span class="math display">\[\tau\frac{dV_m}{dt}=V_\infty-V_m.\]</span></p>
+<p>For a fixed current, higher resistance gives a larger equilibrium voltage displacement; the time constant determines how rapidly the membrane approaches that equilibrium. Although <span class="math inline">\(\tau=R_mC_m\)</span>, our inputs use independently measured resistance and time constant, implying an effective capacitance <span class="math inline">\(C_m=\tau/R_m\)</span>.</p>
+</section>
+<section id="solve-the-ode" class="level2">
+<h2 class="anchored" data-anchor-id="solve-the-ode">4. Solve the ODE</h2>
+<p>Rewrite the equation as</p>
+<p><span class="math display">\[\frac{dV_m}{dt}+\frac{1}{\tau}V_m=\frac{V_\infty}{\tau}.\]</span></p>
+<p>Multiply by the integrating factor <span class="math inline">\(e^{t/\tau}\)</span>:</p>
+<p><span class="math display">\[e^{t/\tau}\frac{dV_m}{dt}+\frac{1}{\tau}e^{t/\tau}V_m=\frac{V_\infty}{\tau}e^{t/\tau}.\]</span></p>
+<p>By the product rule the left side is <span class="math inline">\(\frac{d}{dt}(e^{t/\tau}V_m)\)</span>. Integrate from 0 to <span class="math inline">\(t\)</span>, imposing <span class="math inline">\(V_m(0)=V_0\)</span>:</p>
+<p><span class="math display">\[e^{t/\tau}V_m(t)-V_0=V_\infty(e^{t/\tau}-1).\]</span></p>
+<p>Divide by <span class="math inline">\(e^{t/\tau}\)</span> and collect terms:</p>
+<p><span class="math display">\[\boxed{V_m(t)=V_\infty+(V_0-V_\infty)e^{-t/\tau}}.\]</span></p>
+<p>With the initial condition <span class="math inline">\(V_0=V_{\rm rest}=E_L\)</span> this becomes</p>
+<p><span class="math display">\[V_m(t)=V_{\rm rest}+I_{\rm inj}R_m(1-e^{-t/\tau}).\]</span></p>
+<p>At <span class="math inline">\(t=0\)</span> the voltage is <span class="math inline">\(V_0\)</span>; as <span class="math inline">\(t\to\infty\)</span> it tends to <span class="math inline">\(V_\infty\)</span>. At one time constant the fraction of the total displacement completed is <span class="math inline">\(1-e^{-1}\approx0.632\)</span>.</p>
+<p><img src="images/neuronal-firing/rc-response.svg" class="img-fluid" style="width:100.0%" alt="Exponential membrane charging curve approaching its equilibrium, with the 63.2 percent displacement marked at one time constant."></p>
+<p>This solution also describes hyperpolarizing current steps under passive assumptions; it does not reproduce active voltage sag.</p>
+</section>
+<section id="introduce-spike-generation" class="level2">
+<h2 class="anchored" data-anchor-id="introduce-spike-generation">5. Introduce spike generation</h2>
+<p>The RC equation alone never generates an action potential. LIF supplements it with a phenomenological event rule: when the voltage reaches <span class="math inline">\(V_{\rm th}\)</span>, count a spike, suspend integration for <span class="math inline">\(t_{\rm ref}\)</span>, then restart at <span class="math inline">\(V_{\rm reset}\)</span>.</p>
+<p>For our selected parameterization, <span class="math inline">\(V_{\rm reset}=V_{\rm rest}\)</span> and <span class="math inline">\(t_{\rm ref}=2\)</span> ms. The threshold is measured from a brief-pulse recording and treated as fixed. This does not imply that biological spike threshold is universally constant.</p>
+<section id="threshold-reachability" class="level3">
+<h3 class="anchored" data-anchor-id="threshold-reachability">5.1 Threshold reachability</h3>
+<p>Assume <span class="math inline">\(V_0&lt;V_{\rm th}\)</span> and <span class="math inline">\(\tau&gt;0\)</span>. If <span class="math inline">\(V_\infty\le V_{\rm th}\)</span>, the passive trajectory cannot reach threshold in finite time. Equality corresponds to asymptotic approach, not a finite spike. The predicted rate is zero.</p>
+</section>
+<section id="time-until-the-first-spike" class="level3">
+<h3 class="anchored" data-anchor-id="time-until-the-first-spike">5.2 Time until the first spike</h3>
+<p>If <span class="math inline">\(V_\infty&gt;V_{\rm th}\)</span>, substitute the threshold condition into the solution:</p>
+<p><span class="math display">\[V_{\rm th}=V_\infty+(V_0-V_\infty)e^{-t_{\rm first}/\tau}.\]</span></p>
+<p>Rearrange:</p>
+<p><span class="math display">\[V_\infty-V_{\rm th}=(V_\infty-V_0)e^{-t_{\rm first}/\tau}\]</span></p>
+<p><span class="math display">\[\frac{V_\infty-V_{\rm th}}{V_\infty-V_0}=e^{-t_{\rm first}/\tau}.\]</span></p>
+<p>Both differences are positive under the assumptions. Take the natural logarithm and multiply by <span class="math inline">\(-\tau\)</span>:</p>
+<p><span class="math display">\[\boxed{t_{\rm first}=\tau\ln\left(\frac{V_\infty-V_0}{V_\infty-V_{\rm th}}\right)}.\]</span></p>
+<p>For the first spike, <span class="math inline">\(V_0=V_{\rm rest}\)</span>. If <span class="math inline">\(t_{\rm first}&gt;T\)</span>, the stimulus ends before threshold is reached and the predicted rate is zero.</p>
+</section>
+<section id="subsequent-spikes" class="level3">
+<h3 class="anchored" data-anchor-id="subsequent-spikes">5.3 Subsequent spikes</h3>
+<p>After each spike, integration begins anew at the reset voltage. Repeat the threshold derivation with <span class="math inline">\(V_0=V_{\rm reset}\)</span>:</p>
+<p><span class="math display">\[t_{\rm int}=\tau\ln\left(\frac{V_\infty-V_{\rm reset}}{V_\infty-V_{\rm th}}\right).\]</span></p>
+<p>The interspike interval consists of the refractory period plus integration time:</p>
+<p><span class="math display">\[\boxed{T_{\rm ISI}=t_{\rm ref}+t_{\rm int}}.\]</span></p>
+<p><img src="images/neuronal-firing/lif-events.svg" class="img-fluid" style="width:100.0%" alt="Threshold crossings separated by a refractory interval and exponential integration from resting reset; first spike latency and interspike interval are marked."></p>
+<p>The instantaneous reset and refractory interval are modeling rules. Decorative spike shapes on the homepage do not change the event times; the LIF model does not predict the peak or fast trough of a biological action potential.</p>
+</section>
+</section>
+<section id="derive-finite-stimulus-firing-rate" class="level2">
+<h2 class="anchored" data-anchor-id="derive-finite-stimulus-firing-rate">6. Derive finite-stimulus firing rate</h2>
+<p>The asymptotic firing rate for a continuing stimulus is <span class="math inline">\(1/T_{\rm ISI}\)</span> (when time is measured in seconds). But our experimental target counts spikes during a finite stimulus, so first-spike latency must be included.</p>
+<p>The spike times are <span class="math inline">\(t_k=t_{\rm first}+(k-1)T_{\rm ISI}\)</span> for positive integers <span class="math inline">\(k\)</span>. A spike counts if <span class="math inline">\(t_k\le T\)</span>. Rearrange:</p>
+<p><span class="math display">\[k-1\le\frac{T-t_{\rm first}}{T_{\rm ISI}}.\]</span></p>
+<p>The largest integer satisfying this inequality is the spike count. Therefore</p>
+<p><span class="math display">\[n_{\rm spikes}=\begin{cases}0,&amp;V_\infty\le V_{\rm th}\text{ or }t_{\rm first}&gt;T,\\1+\left\lfloor\dfrac{T-t_{\rm first}}{T_{\rm ISI}}\right\rfloor,&amp;\text{otherwise}.\end{cases}\]</span></p>
+<p>In the first case where threshold is unreachable, <span class="math inline">\(t_{\rm first}\)</span> need not be evaluated. The floor operation counts only completed threshold crossings, including a crossing exactly at the endpoint by our implementation convention.</p>
+<p><span class="math display">\[\boxed{\hat y=\frac{n_{\rm spikes}}{T}}\quad\text{(Hz, with $T$ in seconds).}\]</span></p>
+<p>For a one-second stimulus the numerical firing rate equals the spike count. This produces integer-valued rates, unlike the continuous output of the neural network.</p>
+</section>
+<section id="mapping-the-equations-to-experimental-units" class="level2">
+<h2 class="anchored" data-anchor-id="mapping-the-equations-to-experimental-units">7. Mapping the equations to experimental units</h2>
+<p>Our experimental data use pA, MΩ, mV and ms. Because <span class="math inline">\(1\ \mathrm{pA}\cdot1\ \mathrm{M\Omega}=10^{-6}\ \mathrm V=10^{-3}\ \mathrm{mV}\)</span>, the equilibrium equation becomes</p>
+<p><span class="math display">\[V_\infty[\mathrm{mV}]=V_{\rm rest}[\mathrm{mV}]+\frac{I_{\rm inj}[\mathrm{pA}]R_m[\mathrm{M\Omega}]}{1000}.\]</span></p>
+<p>The logarithm has a dimensionless argument, so its multiplication by <span class="math inline">\(\tau\)</span> in ms gives a time in ms. The output is <span class="math inline">\(1000n_{\rm spikes}/T_{\rm ms}\)</span> in Hz.</p>
+<section id="worked-example" class="level3">
+<h3 class="anchored" data-anchor-id="worked-example">Worked example</h3>
+<p>Use an illustrative neuron with <span class="math inline">\(V_{\rm rest}=-70\)</span> mV, <span class="math inline">\(V_{\rm th}=-40\)</span> mV, <span class="math inline">\(R_m=200\)</span> MΩ, <span class="math inline">\(\tau=20\)</span> ms and <span class="math inline">\(I_{\rm inj}=250\)</span> pA. Then <span class="math inline">\(V_\infty=-20\)</span> mV and</p>
+<p><span class="math display">\[t_{\rm first}=20\ln(50/20)\approx18.33\ \mathrm{ms}.\]</span></p>
+<p>Resting reset gives <span class="math inline">\(t_{\rm int}=t_{\rm first}\)</span>, so <span class="math inline">\(T_{\rm ISI}\approx20.33\)</span> ms. For <span class="math inline">\(T=1000\)</span> ms,</p>
+<p><span class="math display">\[n_{\rm spikes}=1+\left\lfloor\frac{1000-18.33}{20.33}\right\rfloor=49,\]</span></p>
+<p>and <span class="math inline">\(\hat y=49\)</span> Hz. These are illustrative inputs, not an observed experimental sweep.</p>
+</section>
+</section>
+<section id="implementation" class="level2">
+<h2 class="anchored" data-anchor-id="implementation">8. Implementation</h2>
+<p>The following simplified excerpt reproduces the mathematical core of our selected resting-reset implementation. The actual evaluation code also checks for nonfinite inputs, positive resistance and time constant, valid threshold ordering and stimulus duration.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> lif_resting(i_inj, R_m, tau, V_rest, V_th, t_stim<span class="op">=</span><span class="dv">1000</span>):</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    t_ref <span class="op">=</span> <span class="fl">2.0</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    V_inf <span class="op">=</span> V_rest <span class="op">+</span> i_inj <span class="op">*</span> R_m <span class="op">/</span> <span class="dv">1000</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> V_inf <span class="op">&lt;=</span> V_th:</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="fl">0.0</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    t_first <span class="op">=</span> tau <span class="op">*</span> np.log((V_inf <span class="op">-</span> V_rest) <span class="op">/</span> (V_inf <span class="op">-</span> V_th))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> t_first <span class="op">&gt;</span> t_stim:</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="fl">0.0</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    t_int <span class="op">=</span> t_first  <span class="co"># resting reset</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    T_ISI <span class="op">=</span> t_ref <span class="op">+</span> t_int</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    n_spikes <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> np.floor((t_stim <span class="op">-</span> t_first) <span class="op">/</span> T_ISI)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1000</span> <span class="op">*</span> n_spikes <span class="op">/</span> t_stim</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The full investigation also evaluated fast-trough reset with brief-pulse or ramp threshold measurements. Resting reset was selected using the common validation subset, not the test set.</p>
+</section>
+<section id="scope-and-limitations" class="level2">
+<h2 class="anchored" data-anchor-id="scope-and-limitations">9. Scope and limitations</h2>
+<p>The LIF prediction uses injected current, resting voltage, resistance, time constant and brief-pulse threshold. Sag, peak, fast trough and slope ratio do not directly enter this selected firing-rate calculation. In the real neuron, voltage-gated channels, adaptation, dynamic threshold and dendritic geometry can all affect firing. The effective RC approximation and fixed reset/refractory rule intentionally omit those mechanisms. The model is therefore interpretable but limited; it is not a full conductance-based description of action potentials.</p>
+<p><a href="./index.html#interactive-model-explorer">Return to the interactive explorer</a> · <a href="./machine-learning.html">Derive the neural network</a></p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/michaelaconnors\.github\.io\/neuronal-firing\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
