@@ -120,19 +120,19 @@ Adjust neuronal properties and the amplitude of a one-second current injection t
 <div class="nf-toolbar"><span><span class="nf-dot nf-dot-bio"></span> Biophysical model</span><span><span class="nf-dot nf-dot-ml"></span> Neural network</span><button type="button" id="nf-reset">Reset to default values</button></div>
 <div id="nf-inputs" class="nf-controls-grid"></div>
 
-<details class="nf-details"><summary>Model assumptions and fixed inputs</summary><p>The LIF model uses spike threshold measured with brief-pulse stimulation, resets to resting potential, and suspends integration for 2 ms after each spike. The neural network retains all 15 inputs; brief-pulse threshold current, four ramp measurements and the missing-ramp indicator remain fixed at their default values.</p><p id="nf-fixed"></p><p>Default inputs use a training observation's neuronal measurements with a representative current of 250 pA. Independently changing features may create combinations not encountered in training.</p></details>
+<details class="nf-details"><summary>Model assumptions and fixed inputs</summary><p>The LIF model uses spike threshold measured with brief-pulse stimulation, resets to resting potential, and suspends integration for 2 ms after each spike. The neural network retains all 15 inputs; brief-pulse threshold current, brief-pulse fast trough voltage, four ramp measurements and the missing-ramp indicator remain fixed at their measured or preprocessed default values.</p><p id="nf-fixed"></p><p>Default inputs use a training observation's neuronal measurements with a representative current of 250 pA. Independently changing features may create combinations not encountered in training.</p></details>
 <p class="nf-note">Colored dots indicate which models use each feature to calculate firing rate. Predictions are most reliable for properties similar to training data; independently changing features may produce unrealistic combinations.</p>
 <p id="nf-warning" role="status" class="nf-warning"></p>
 <div class="nf-run-row"><button type="button" id="nf-run" disabled>Run simulation</button><span id="nf-run-status" role="status" aria-live="polite">Loading model…</span></div>
 <div class="nf-toolbar"><label for="nf-window">Time window</label><select id="nf-window"><option value="1000">Full stimulus · 1 s</option><option value="50">Detail · 50 ms around first spike</option></select></div>
 <div class="nf-grid nf-output-grid">
-<div class="nf-card nf-bio"><h3>Biophysical model</h3><div class="nf-rate" id="nf-lif-rate">—</div><p>Predicted firing rate · resting reset</p><div id="nf-trace"></div><p class="nf-note">Calculated RC integration and spike times; decorative spike peaks and troughs within the fixed 2 ms refractory interval. The model resumes at resting potential.</p></div>
+<div class="nf-card nf-bio"><h3>Biophysical model</h3><div class="nf-rate" id="nf-lif-rate">—</div><p>Predicted firing rate · resting reset</p><div id="nf-trace"></div><p class="nf-note">Calculated RC integration and spike times; illustrative spike peaks and an illustrative 5 mV dip below rest within the fixed 2 ms refractory interval. The model resumes at resting potential.</p></div>
 <div class="nf-card nf-ml"><h3>Neural network</h3><div class="nf-rate" id="nf-nn-rate">—</div><p>Predicted firing rate · 15 → 16 → 1</p><div id="nf-nn-trace"></div><p class="nf-note">Illustrative spike train only: evenly spaced spikes, rounded to the nearest whole count over one second. Voltage and timing are not predicted by the network. The same illustrative spike shape is used when spacing permits.</p></div>
 </div>
 <p id="nf-window-note" class="nf-note"></p>
-<p class="nf-note">Dashed horizontal line: spike threshold. Amber shading: 2 ms post-spike interval (illustrative only for ML). Peak and trough shape does not change the LIF calculation. The network was trained on one-second firing responses, not arbitrary stimulus durations or voltage traces.</p>
+<p class="nf-note">Dashed horizontal line: spike threshold. Amber shading: 2 ms post-spike interval (illustrative only for ML). The illustrative spike shape, including the 5 mV dip below rest, does not change the LIF calculation. Neither model predicts the magnitude of this dip. The network was trained on one-second firing responses, not arbitrary stimulus durations or voltage traces.</p>
 </div>
-<script src="model/neuronal-firing-v8.js" defer></script>
+<script src="model/neuronal-firing-v9.js" defer></script>
 ```
 
 ## 04 · How well do the models perform? {#how-well-do-the-models-perform}
