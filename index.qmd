@@ -18,6 +18,18 @@ format:
 <div><strong>1,288</strong><span>Mouse donors</span></div>
 </div>
 
+::: {.nf-card}
+**Data source · Allen Institute for Brain Science**
+
+This independent investigation uses publicly available
+Patch-seq electrophysiological recordings from excitatory
+and inhibitory neurons in the mouse visual cortex.
+
+[Allen Brain Map](https://celltypes.brain-map.org/) ·
+[Original inhibitory study](https://doi.org/10.1016/j.cell.2020.09.057) ·
+[Original excitatory study](https://doi.org/10.1038/s41586-026-10424-8)
+:::
+
 ## 01 · The research question {#the-research-question}
 
 **Given a neuron's electrophysiological properties and a one-second constant current injection, how accurately can we predict its firing rate?**
@@ -41,6 +53,8 @@ The models were evaluated on held-out donors, not randomly held-out recordings f
 ![](images/neuronal-firing/circuit.svg){fig-alt="Parallel membrane capacitance and leak resistance with reversal potential and injected current" width="100%"}
 
 A passive electrical circuit describes membrane voltage; a threshold and reset rule converts voltage dynamics into spike events.
+
+[Full mathematical derivation →](biophysical-model.qmd)
 
 <details class="nf-details">
 <summary>Model assumptions &amp; mathematics</summary>
@@ -67,6 +81,8 @@ The membrane integrates injected current and loses current through a passive lea
 ![](images/neuronal-firing/network.svg){fig-alt="Fully connected 15-input, 16-hidden-unit, one-output neural network" width="100%"}
 
 A fully connected network learns a nonlinear mapping from measured electrophysiological properties and injected current to firing rate.
+
+[Full mathematical derivation →](machine-learning.qmd)
 
 <details class="nf-details">
 <summary>Model architecture &amp; mathematics</summary>
@@ -116,7 +132,7 @@ Adjust neuronal properties and the amplitude of a one-second current injection t
 <p id="nf-window-note" class="nf-note"></p>
 <p class="nf-note">Dashed horizontal line: spike threshold. Amber shading: 2 ms post-spike interval (illustrative only for ML). Peak and trough shape does not change the LIF calculation. The network was trained on one-second firing responses, not arbitrary stimulus durations or voltage traces.</p>
 </div>
-<script src="model/neuronal-firing-v7.js" defer></script>
+<script src="model/neuronal-firing-v8.js" defer></script>
 ```
 
 ## 04 · How well do the models perform? {#how-well-do-the-models-perform}
@@ -174,8 +190,10 @@ Membrane physiology, action potentials and patch-clamp protocols.
 Dataset integration, verification and donor-level partitioning.
 :::
 ::: {.nf-card}
-### Biophysical and machine learning models
-First-principles derivations, forward propagation and optimization.
+### Mathematical derivations
+[Biophysical model — leaky integrate-and-fire](biophysical-model.qmd)
+
+[Machine learning model — neural network and backpropagation](machine-learning.qmd)
 :::
 ::: {.nf-card}
 ### Results and discussion
@@ -183,4 +201,4 @@ Detailed evaluation, residuals and limitations.
 :::
 ::::
 
-*Detailed pages are in development.* 
+*Biological background, data and detailed results pages are in development.* 

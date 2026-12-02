@@ -1,0 +1,255 @@
+---
+title: "Machine learning model"
+subtitle: "From forward propagation to full-batch gradient descent"
+toc: true
+toc-depth: 3
+format:
+  html:
+    css: [styles.css, neuronal-firing-v7.css, derivations.css]
+---
+
+[← Project overview](index.qmd) · [Biophysical derivation](biophysical-model.qmd)
+
+::: {.deriv-intro .deriv-ml}
+**15 inputs → 16 hidden units → 1 output · 273 trainable parameters**
+
+A shallow, fully connected (dense) neural network with ReLU activation functions, mean squared error, $L_2$ regularization and full-batch gradient descent. Every operation was implemented explicitly in NumPy, including backpropagation.
+:::
+
+## 1. Prediction problem and notation
+
+For each one-second current injection, let $y_i$ denote the experimentally observed firing rate in Hz. We predict a nonnegative scalar $\hat y_i$ from electrophysiological measurements and stimulus amplitude. Zero-spike observations are included.
+
+Throughout this derivation, lowercase underlined symbols denote column vectors, uppercase symbols denote matrices, and ordinary lowercase symbols denote scalars. Parenthesized superscripts denote layers, not powers.
+
+| Symbol | Meaning | Mathematical space or value |
+|---|---|---|
+| $N$ | Number of training sweeps | $26{,}616$ |
+| $d$ | Input dimension | $15$ |
+| $H$ | Hidden-layer width | $16$ |
+| $\underline{x}_i$ | Preprocessed input for sweep $i$ | $\mathbb R^{d\times1}$ |
+| $y_i,\hat y_i$ | Observed and predicted rate | $\mathbb R_{\ge 0}$ |
+| $X$ | Design matrix, row $i$ is $\underline{x}_i^T$ | $\mathbb R^{N\times d}$ |
+| $\underline y$ | Observed rates | $\mathbb R^{N\times1}$ |
+| $\underline{1}_N$ | Column vector of ones | $\mathbb R^{N\times1}$ |
+| $\eta$ | Learning rate | $\mathbb R_{>0}$ |
+| $\lambda$ | Regularization strength | $\mathbb R_{\ge0}$ |
+
+### Inputs and preprocessing
+
+The 15 features are injected current, resting potential, input resistance, membrane time constant, sag, brief-pulse threshold current, brief-pulse threshold voltage, peak voltage, fast trough voltage, upstroke/downstroke ratio, ramp threshold voltage, ramp peak voltage, ramp fast trough voltage, ramp upstroke/downstroke ratio and a binary missing-ramp indicator.
+
+Missing ramp measurements are imputed using training medians. For each of the 14 numerical features, let $u_{ij}$ denote the raw or imputed value, and $\mu_j,\sigma_j$ its training-set mean and standard deviation. The network input is
+
+$$x_{ij}=\frac{u_{ij}-\mu_j}{\sigma_j}.$$
+
+The binary indicator is not standardized. The validation and test sets use the same training-derived preprocessing parameters; no statistics are fitted on held-out donors.
+
+## 2. Architecture
+
+![](images/neuronal-firing/derivation-network.svg){fig-alt="All fifteen inputs connect to sixteen hidden ReLU units, which connect to a single ReLU firing rate output." width="100%"}
+
+| Parameter | Meaning | Space | Count |
+|---|---|---|---:|
+| $W^{(1)}$ | Hidden weights, row $j$ contains weights into unit $j$ | $\mathbb R^{H\times d}$ | 240 |
+| $\underline b^{(1)}$ | Hidden biases | $\mathbb R^{H\times1}$ | 16 |
+| $\underline w^{(2)}$ | Output weights | $\mathbb R^{H\times1}$ | 16 |
+| $b^{(2)}$ | Output bias | $\mathbb R$ | 1 |
+| | **Total** | | **273** |
+
+The activation function is
+
+$$\operatorname{ReLU}(z)=\max(0,z).$$
+
+Its derivative is 1 for $z>0$ and 0 for $z<0$. At zero the classical derivative does not exist; our implementation chooses 0. ReLU and its derivative are applied elementwise to arrays. Hidden ReLU introduces nonlinearity; output ReLU prevents negative firing rates.
+
+## 3. Forward propagation — one observation
+
+For hidden unit $j$, the affine transformation is
+
+$$z_j^{(1)}=\sum_{k=1}^{d}W_{jk}^{(1)}x_k+b_j^{(1)}.$$
+
+Stacking the $H$ scalar equations gives
+
+$$\boxed{\underline z^{(1)}=W^{(1)}\underline x+\underline b^{(1)}}$$
+
+with $\underline z^{(1)}\in\mathbb R^{H\times1}$, since $(H\times d)(d\times1)=H\times1$.
+
+Apply the activation function:
+
+$$\boxed{\underline a^{(1)}=\operatorname{ReLU}(\underline z^{(1)})}$$
+
+where $\underline a^{(1)}\in\mathbb R^{H\times1}$. The output unit then forms a weighted sum:
+
+$$z^{(2)}=\sum_{j=1}^H w_j^{(2)}a_j^{(1)}+b^{(2)}$$
+
+or equivalently
+
+$$\boxed{z^{(2)}=(\underline w^{(2)})^T\underline a^{(1)}+b^{(2)}}$$
+
+where $z^{(2)}\in\mathbb R$. Finally,
+
+$$\boxed{\hat y=\operatorname{ReLU}(z^{(2)})}.$$
+
+These four equations are the complete inference calculation, after preprocessing. The network predicts rate, not individual spike times or membrane voltage.
+
+## 4. Forward propagation — full batch
+
+Stacking the observations into rows of $X$ lets us evaluate all sweeps simultaneously. Transposing the single-observation hidden equation gives $\underline z_i^{(1)T}=\underline x_i^T(W^{(1)})^T+\underline b^{(1)T}$.
+
+$$\boxed{Z^{(1)}=X(W^{(1)})^T+\underline 1_N(\underline b^{(1)})^T}$$
+
+$$A^{(1)}=\operatorname{ReLU}(Z^{(1)})$$
+
+$$\underline z^{(2)}=A^{(1)}\underline w^{(2)}+b^{(2)}\underline 1_N$$
+
+$$\underline{\hat y}=\operatorname{ReLU}(\underline z^{(2)}).$$
+
+| Intermediate | Space |
+|---|---|
+| $Z^{(1)},A^{(1)}$ | $\mathbb R^{N\times H}$ |
+| $\underline z^{(2)},\underline{\hat y}$ | $\mathbb R^{N\times1}$ |
+
+The outer product with $\underline 1_N$ repeats the hidden bias row for each observation. The NumPy implementation performs this operation using broadcasting.
+
+## 5. Loss and regularization
+
+Define the residual vector $\underline r=\underline y-\underline{\hat y}\in\mathbb R^{N\times1}$. Mean squared error is
+
+$$L=\frac{1}{N}\sum_{i=1}^N(y_i-\hat y_i)^2=\frac{1}{N}\underline r^T\underline r.$$
+
+To discourage large weights, add an $L_2$ penalty:
+
+$$\Omega=\frac{\lambda}{2}\left(\|W^{(1)}\|_F^2+\|\underline w^{(2)}\|_2^2\right),$$
+
+where $\|W\|_F^2=\sum_{j,k}W_{jk}^2$ and $\|\underline w\|_2^2=\sum_jw_j^2$. Thus the scalar objective is
+
+$$\boxed{J=L+\Omega}.$$
+
+Biases are not penalized. The factor $1/2$ cancels the factor 2 upon differentiation; the penalty is not divided by $N$ in this implementation. Validation checkpoint selection uses MSE, not the regularized objective.
+
+## 6. Backpropagation
+
+![](images/neuronal-firing/backprop.svg){fig-alt="Forward flow from inputs to hidden activations and prediction to loss, with backward gradients from loss to output and hidden layers." width="100%"}
+
+Backpropagation is repeated application of the chain rule. We first differentiate the loss with respect to the output preactivation, then propagate its sensitivity to the hidden layer. Let $\odot$ denote elementwise multiplication. For a matrix, the gradient has the same shape as the matrix and contains the derivative with respect to each entry.
+
+### 6.1 Output error signal
+
+For observation $i$,
+
+$$\frac{\partial L}{\partial\hat y_i}=-\frac{2}{N}(y_i-\hat y_i).$$
+
+Since $\hat y_i=\operatorname{ReLU}(z_i^{(2)})$,
+
+$$\delta_i^{(2)}\equiv\frac{\partial L}{\partial z_i^{(2)}}=\frac{\partial L}{\partial\hat y_i}\frac{\partial\hat y_i}{\partial z_i^{(2)}}=-\frac{2}{N}r_i\operatorname{ReLU}'(z_i^{(2)}).$$
+
+Stacking these derivatives:
+
+$$\boxed{\underline\delta^{(2)}=-\frac{2}{N}\underline r\odot\operatorname{ReLU}'(\underline z^{(2)})}\qquad(N\times1).$$
+
+Equivalently the Jacobian of the elementwise output activation is diagonal with entries $\operatorname{ReLU}'(z_i^{(2)})$. Multiplying by that Jacobian is exactly the elementwise product above; we need not allocate it.
+
+### 6.2 Output weight and bias gradients
+
+From $z_i^{(2)}=\sum_j A_{ij}^{(1)}w_j^{(2)}+b^{(2)}$,
+
+$$\frac{\partial z_i^{(2)}}{\partial w_j^{(2)}}=A_{ij}^{(1)},\qquad\frac{\partial z_i^{(2)}}{\partial b^{(2)}}=1.$$
+
+Summing contributions from all observations and differentiating the penalty gives
+
+$$\frac{\partial J}{\partial w_j^{(2)}}=\sum_i\delta_i^{(2)}A_{ij}^{(1)}+\lambda w_j^{(2)}.$$
+
+$$\boxed{\nabla_{\underline w^{(2)}}J=(A^{(1)})^T\underline\delta^{(2)}+\lambda\underline w^{(2)}}\qquad(H\times1).$$
+
+$$\boxed{\frac{\partial J}{\partial b^{(2)}}=\underline 1_N^T\underline\delta^{(2)}}\qquad\text{(scalar)}.$$
+
+### 6.3 Hidden error signal
+
+A hidden activation influences the output through its corresponding output weight:
+
+$$\frac{\partial z_i^{(2)}}{\partial A_{ij}^{(1)}}=w_j^{(2)},\qquad\frac{\partial A_{ij}^{(1)}}{\partial Z_{ij}^{(1)}}=\operatorname{ReLU}'(Z_{ij}^{(1)}).$$
+
+The chain rule gives
+
+$$\Delta_{ij}^{(1)}\equiv\frac{\partial L}{\partial Z_{ij}^{(1)}}=\delta_i^{(2)}w_j^{(2)}\operatorname{ReLU}'(Z_{ij}^{(1)}).$$
+
+The outer product of the output error vector and output weight row supplies one sensitivity for every sweep and hidden unit:
+
+$$\boxed{\Delta^{(1)}=\left[\underline\delta^{(2)}(\underline w^{(2)})^T\right]\odot\operatorname{ReLU}'(Z^{(1)})}\qquad(N\times H).$$
+
+The penalty does not depend directly on preactivations, so these error signals propagate the data loss only.
+
+### 6.4 Hidden weight and bias gradients
+
+Because $Z_{ij}^{(1)}=\sum_k X_{ik}W_{jk}^{(1)}+b_j^{(1)}$,
+
+$$\frac{\partial Z_{ij}^{(1)}}{\partial W_{jk}^{(1)}}=X_{ik},\qquad\frac{\partial Z_{ij}^{(1)}}{\partial b_j^{(1)}}=1.$$
+
+For a particular hidden weight,
+
+$$\frac{\partial J}{\partial W_{jk}^{(1)}}=\sum_i\Delta_{ij}^{(1)}X_{ik}+\lambda W_{jk}^{(1)}.$$
+
+The full matrix gradient, in our mathematical convention, is
+
+$$\boxed{\nabla_{W^{(1)}}J=(\Delta^{(1)})^TX+\lambda W^{(1)}}\qquad(H\times d).$$
+
+Similarly, summing the error for each hidden unit across observations gives
+
+$$\boxed{\nabla_{\underline b^{(1)}}J=(\Delta^{(1)})^T\underline 1_N}\qquad(H\times1).$$
+
+::: {.deriv-intro .deriv-ml}
+The factor $1/N$ is already present in the output error signal. Dividing the hidden or output gradients by $N$ again would be incorrect.
+:::
+
+## 7. Full-batch gradient descent
+
+For a scalar parameter $\theta$, a small perturbation $h$ changes the objective approximately by $J(\theta+h)-J(\theta)\approx h\,\partial J/\partial\theta$. Choosing $h=-\eta\partial J/\partial\theta$ makes this first-order change nonpositive. The vector generalization is $\underline\theta_{t+1}=\underline\theta_t-\eta\nabla_{\underline\theta}J$, where $\underline\theta\in\mathbb R^{273\times1}$ stacks all parameters. This is a local first-order argument, not a guarantee that arbitrary learning rates decrease the objective.
+
+Apply this rule to all parameter arrays using gradients from the same forward pass:
+
+$$W^{(1)}_{t+1}=W^{(1)}_t-\eta\nabla_{W^{(1)}}J$$
+$$\underline b^{(1)}_{t+1}=\underline b^{(1)}_t-\eta\nabla_{\underline b^{(1)}}J$$
+$$\underline w^{(2)}_{t+1}=\underline w^{(2)}_t-\eta\nabla_{\underline w^{(2)}}J$$
+$$b^{(2)}_{t+1}=b^{(2)}_t-\eta\frac{\partial J}{\partial b^{(2)}}.$$
+
+Each update uses all $N$ training observations, rather than a single observation or mini-batch. Initialization draws hidden weights from a normal distribution with standard deviation $\sqrt{2/d}$ and output weights with standard deviation $\sqrt{1/H}$. Hidden biases begin at zero and the output bias at the training target mean.
+
+The selected 16-unit network uses $\eta=0.001$, $\lambda=0.0005$ and seed 10. The retained checkpoint is the one with lowest validation MSE (iteration 53,934); the test donors are reserved for final evaluation. Early stopping monitors validation MSE, while gradient updates minimize the training objective.
+
+## 8. Translation into NumPy
+
+Our mathematical $W^{(1)}$ is $H\times d$; the stored `W1` is its transpose, $d\times H$. This is a storage convention, not a different network. The following excerpts follow the original training implementation.
+
+```python
+# Forward propagation
+Z1 = X @ W1 + b1.T
+A1 = np.maximum(0, Z1)
+z2 = A1 @ w2 + b2
+y_hat = np.maximum(0, z2)
+
+# Backpropagation
+N = X.shape[0]
+r = y - y_hat
+delta2 = (-2 / N) * r * (z2 > 0)
+Delta1 = (delta2 @ w2.T) * (Z1 > 0)
+
+grad_w2 = A1.T @ delta2 + lam * w2
+grad_b2 = float(np.sum(delta2))
+grad_W1 = X.T @ Delta1 + lam * W1
+grad_b1 = np.sum(Delta1, axis=0, keepdims=True).T
+
+# Simultaneous parameter update using the calculated gradients
+W1 = W1 - eta * grad_W1
+b1 = b1 - eta * grad_b1
+w2 = w2 - eta * grad_w2
+b2 = b2 - eta * grad_b2
+```
+
+Here `@` is matrix multiplication and `*` is elementwise multiplication (or scalar multiplication). Boolean masks implement the chosen ReLU derivative. No automatic differentiation or neural-network framework is required.
+
+## 9. What the model does and does not learn
+
+The trained parameters encode statistical relationships in the training data rather than an explicit membrane mechanism. The output ReLU enforces nonnegativity but does not impose a physiological upper limit, and it can have zero gradient for negative preactivations. Predictions outside the training distribution may be unreliable. Donor-disjoint evaluation measures generalization to unseen donors in this dataset, not necessarily other species or experimental protocols.
+
+[Return to the interactive explorer](index.qmd#interactive-model-explorer) · [Derive the biophysical model](biophysical-model.qmd)

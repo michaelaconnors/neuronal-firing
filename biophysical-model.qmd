@@ -1,0 +1,222 @@
+---
+title: "Biophysical model"
+subtitle: "Deriving the leaky integrate-and-fire model from membrane electrodynamics"
+toc: true
+toc-depth: 3
+format:
+  html:
+    css: [styles.css, neuronal-firing-v7.css, derivations.css]
+---
+
+[← Project overview](index.qmd) · [Machine learning derivation](machine-learning.qmd)
+
+::: {.deriv-intro .deriv-bio}
+**Parallel RC circuit · Analytical integration · Threshold and reset**
+
+We derive a firing-rate prediction from passive membrane dynamics and an explicit spike-generation rule, using a one-second constant current injection and a fixed 2 ms refractory period.
+:::
+
+## 1. Membrane as an electrical circuit
+
+The lipid bilayer separates charge and is represented by a capacitance. Passive ion movement is represented by a leak conductance with a reversal potential. In the lumped, isopotential approximation, these branches share the same membrane voltage. Positive injected current is inward (depolarizing); positive leak current is outward.
+
+![](images/neuronal-firing/derivation-circuit.svg){fig-alt="Current injected into a membrane node divides into a capacitor branch and a resistor with a leak reversal potential source." width="100%"}
+
+All electrical variables here are scalars. We use consistent SI units for the derivation, then convert to experimental units for implementation.
+
+| Symbol | Definition | Units / domain |
+|---|---|---|
+| $V_m$ | Intracellular minus extracellular voltage | V, real |
+| $E_L$ | Effective leak reversal potential | V, real |
+| $R_m$ | Effective membrane resistance | Ω, positive |
+| $g_L=1/R_m$ | Leak conductance | S, positive |
+| $C_m$ | Membrane capacitance | F, positive |
+| $I_{\rm inj}$ | Injected current | A, real |
+| $I_C,I_L$ | Capacitive and outward leak currents | A, real |
+| $\tau=R_mC_m$ | Membrane time constant | s, positive |
+| $V_0$ | Voltage at start of an integration interval | V, real |
+| $V_{\rm th}$ | Spike threshold | V, real |
+| $V_{\rm reset}$ | Reset voltage | V, real |
+| $t_{\rm ref}$ | Refractory interval | s, nonnegative |
+| $T$ | Stimulus duration | s, positive |
+
+### Assumptions
+
+The membrane is treated as a single compartment with constant $R_m$, $C_m$ and $E_L$. There is no explicit voltage-dependent conductance or spatial voltage gradient. The current is constant during the stimulus. At zero injected current, the resting voltage is assumed to be the leak equilibrium: $E_L=V_{\rm rest}$. This is an effective model, not a claim that all actual resting ionic currents vanish individually.
+
+## 2. Derive the membrane differential equation
+
+Kirchhoff's current law expresses conservation of charge at the membrane node:
+
+$$I_{\rm inj}=I_C+I_L.$$
+
+For a constant capacitance, $Q=C_mV_m$. Therefore
+
+$$I_C=\frac{dQ}{dt}=C_m\frac{dV_m}{dt}.$$
+
+The voltage drop across the leak resistor is $V_m-E_L$, not simply $V_m$. By Ohm's law,
+
+$$I_L=\frac{V_m-E_L}{R_m}=g_L(V_m-E_L).$$
+
+Substituting both constitutive equations into current conservation gives
+
+$$I_{\rm inj}=C_m\frac{dV_m}{dt}+g_L(V_m-E_L).$$
+
+Rearrange and divide by $C_m>0$:
+
+$$\boxed{\frac{dV_m}{dt}=\frac{I_{\rm inj}}{C_m}-\frac{g_L}{C_m}(V_m-E_L)}.$$
+
+This is a first-order linear ordinary differential equation. The two terms represent charging by injected current and discharge (or charge, depending on voltage) through the leak pathway.
+
+## 3. Steady state and the time constant
+
+At steady state the capacitive current is zero because the voltage is constant. The entire injected current is balanced by leak current:
+
+$$0=I_{\rm inj}-g_L(V_\infty-E_L).$$
+
+Solving for the equilibrium voltage,
+
+$$\boxed{V_\infty=E_L+\frac{I_{\rm inj}}{g_L}=E_L+I_{\rm inj}R_m}.$$
+
+Define the time constant $\tau=C_m/g_L=R_mC_m$. Then
+
+$$\tau\frac{dV_m}{dt}=V_\infty-V_m.$$
+
+For a fixed current, higher resistance gives a larger equilibrium voltage displacement; the time constant determines how rapidly the membrane approaches that equilibrium. Although $\tau=R_mC_m$, our inputs use independently measured resistance and time constant, implying an effective capacitance $C_m=\tau/R_m$.
+
+## 4. Solve the ODE
+
+Rewrite the equation as
+
+$$\frac{dV_m}{dt}+\frac{1}{\tau}V_m=\frac{V_\infty}{\tau}.$$
+
+Multiply by the integrating factor $e^{t/\tau}$:
+
+$$e^{t/\tau}\frac{dV_m}{dt}+\frac{1}{\tau}e^{t/\tau}V_m=\frac{V_\infty}{\tau}e^{t/\tau}.$$
+
+By the product rule the left side is $\frac{d}{dt}(e^{t/\tau}V_m)$. Integrate from 0 to $t$, imposing $V_m(0)=V_0$:
+
+$$e^{t/\tau}V_m(t)-V_0=V_\infty(e^{t/\tau}-1).$$
+
+Divide by $e^{t/\tau}$ and collect terms:
+
+$$\boxed{V_m(t)=V_\infty+(V_0-V_\infty)e^{-t/\tau}}.$$
+
+With the initial condition $V_0=V_{\rm rest}=E_L$ this becomes
+
+$$V_m(t)=V_{\rm rest}+I_{\rm inj}R_m(1-e^{-t/\tau}).$$
+
+At $t=0$ the voltage is $V_0$; as $t\to\infty$ it tends to $V_\infty$. At one time constant the fraction of the total displacement completed is $1-e^{-1}\approx0.632$.
+
+![](images/neuronal-firing/rc-response.svg){fig-alt="Exponential membrane charging curve approaching its equilibrium, with the 63.2 percent displacement marked at one time constant." width="100%"}
+
+This solution also describes hyperpolarizing current steps under passive assumptions; it does not reproduce active voltage sag.
+
+## 5. Introduce spike generation
+
+The RC equation alone never generates an action potential. LIF supplements it with a phenomenological event rule: when the voltage reaches $V_{\rm th}$, count a spike, suspend integration for $t_{\rm ref}$, then restart at $V_{\rm reset}$.
+
+For our selected parameterization, $V_{\rm reset}=V_{\rm rest}$ and $t_{\rm ref}=2$ ms. The threshold is measured from a brief-pulse recording and treated as fixed. This does not imply that biological spike threshold is universally constant.
+
+### 5.1 Threshold reachability
+
+Assume $V_0<V_{\rm th}$ and $\tau>0$. If $V_\infty\le V_{\rm th}$, the passive trajectory cannot reach threshold in finite time. Equality corresponds to asymptotic approach, not a finite spike. The predicted rate is zero.
+
+### 5.2 Time until the first spike
+
+If $V_\infty>V_{\rm th}$, substitute the threshold condition into the solution:
+
+$$V_{\rm th}=V_\infty+(V_0-V_\infty)e^{-t_{\rm first}/\tau}.$$
+
+Rearrange:
+
+$$V_\infty-V_{\rm th}=(V_\infty-V_0)e^{-t_{\rm first}/\tau}$$
+
+$$\frac{V_\infty-V_{\rm th}}{V_\infty-V_0}=e^{-t_{\rm first}/\tau}.$$
+
+Both differences are positive under the assumptions. Take the natural logarithm and multiply by $-\tau$:
+
+$$\boxed{t_{\rm first}=\tau\ln\left(\frac{V_\infty-V_0}{V_\infty-V_{\rm th}}\right)}.$$
+
+For the first spike, $V_0=V_{\rm rest}$. If $t_{\rm first}>T$, the stimulus ends before threshold is reached and the predicted rate is zero.
+
+### 5.3 Subsequent spikes
+
+After each spike, integration begins anew at the reset voltage. Repeat the threshold derivation with $V_0=V_{\rm reset}$:
+
+$$t_{\rm int}=\tau\ln\left(\frac{V_\infty-V_{\rm reset}}{V_\infty-V_{\rm th}}\right).$$
+
+The interspike interval consists of the refractory period plus integration time:
+
+$$\boxed{T_{\rm ISI}=t_{\rm ref}+t_{\rm int}}.$$
+
+![](images/neuronal-firing/lif-events.svg){fig-alt="Threshold crossings separated by a refractory interval and exponential integration from resting reset; first spike latency and interspike interval are marked." width="100%"}
+
+The instantaneous reset and refractory interval are modeling rules. Decorative spike shapes on the homepage do not change the event times; the LIF model does not predict the peak or fast trough of a biological action potential.
+
+## 6. Derive finite-stimulus firing rate
+
+The asymptotic firing rate for a continuing stimulus is $1/T_{\rm ISI}$ (when time is measured in seconds). But our experimental target counts spikes during a finite stimulus, so first-spike latency must be included.
+
+The spike times are $t_k=t_{\rm first}+(k-1)T_{\rm ISI}$ for positive integers $k$. A spike counts if $t_k\le T$. Rearrange:
+
+$$k-1\le\frac{T-t_{\rm first}}{T_{\rm ISI}}.$$
+
+The largest integer satisfying this inequality is the spike count. Therefore
+
+$$n_{\rm spikes}=\begin{cases}0,&V_\infty\le V_{\rm th}\text{ or }t_{\rm first}>T,\\1+\left\lfloor\dfrac{T-t_{\rm first}}{T_{\rm ISI}}\right\rfloor,&\text{otherwise}.\end{cases}$$
+
+In the first case where threshold is unreachable, $t_{\rm first}$ need not be evaluated. The floor operation counts only completed threshold crossings, including a crossing exactly at the endpoint by our implementation convention.
+
+$$\boxed{\hat y=\frac{n_{\rm spikes}}{T}}\quad\text{(Hz, with $T$ in seconds).}$$
+
+For a one-second stimulus the numerical firing rate equals the spike count. This produces integer-valued rates, unlike the continuous output of the neural network.
+
+## 7. Mapping the equations to experimental units
+
+Our experimental data use pA, MΩ, mV and ms. Because $1\ \mathrm{pA}\cdot1\ \mathrm{M\Omega}=10^{-6}\ \mathrm V=10^{-3}\ \mathrm{mV}$, the equilibrium equation becomes
+
+$$V_\infty[\mathrm{mV}]=V_{\rm rest}[\mathrm{mV}]+\frac{I_{\rm inj}[\mathrm{pA}]R_m[\mathrm{M\Omega}]}{1000}.$$
+
+The logarithm has a dimensionless argument, so its multiplication by $\tau$ in ms gives a time in ms. The output is $1000n_{\rm spikes}/T_{\rm ms}$ in Hz.
+
+### Worked example
+
+Use an illustrative neuron with $V_{\rm rest}=-70$ mV, $V_{\rm th}=-40$ mV, $R_m=200$ MΩ, $\tau=20$ ms and $I_{\rm inj}=250$ pA. Then $V_\infty=-20$ mV and
+
+$$t_{\rm first}=20\ln(50/20)\approx18.33\ \mathrm{ms}.$$
+
+Resting reset gives $t_{\rm int}=t_{\rm first}$, so $T_{\rm ISI}\approx20.33$ ms. For $T=1000$ ms,
+
+$$n_{\rm spikes}=1+\left\lfloor\frac{1000-18.33}{20.33}\right\rfloor=49,$$
+
+and $\hat y=49$ Hz. These are illustrative inputs, not an observed experimental sweep.
+
+## 8. Implementation
+
+The following simplified excerpt reproduces the mathematical core of our selected resting-reset implementation. The actual evaluation code also checks for nonfinite inputs, positive resistance and time constant, valid threshold ordering and stimulus duration.
+
+```python
+import numpy as np
+
+def lif_resting(i_inj, R_m, tau, V_rest, V_th, t_stim=1000):
+    t_ref = 2.0
+    V_inf = V_rest + i_inj * R_m / 1000
+    if V_inf <= V_th:
+        return 0.0
+    t_first = tau * np.log((V_inf - V_rest) / (V_inf - V_th))
+    if t_first > t_stim:
+        return 0.0
+    t_int = t_first  # resting reset
+    T_ISI = t_ref + t_int
+    n_spikes = 1 + np.floor((t_stim - t_first) / T_ISI)
+    return 1000 * n_spikes / t_stim
+```
+
+The full investigation also evaluated fast-trough reset with brief-pulse or ramp threshold measurements. Resting reset was selected using the common validation subset, not the test set.
+
+## 9. Scope and limitations
+
+The LIF prediction uses injected current, resting voltage, resistance, time constant and brief-pulse threshold. Sag, peak, fast trough and slope ratio do not directly enter this selected firing-rate calculation. In the real neuron, voltage-gated channels, adaptation, dynamic threshold and dendritic geometry can all affect firing. The effective RC approximation and fixed reset/refractory rule intentionally omit those mechanisms. The model is therefore interpretable but limited; it is not a full conductance-based description of action potentials.
+
+[Return to the interactive explorer](index.qmd#interactive-model-explorer) · [Derive the neural network](machine-learning.qmd)
