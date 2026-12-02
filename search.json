@@ -1,0 +1,58 @@
+[
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "About this site"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Predicting Neuronal Firing Rates: Biophysical vs. Machine Learning Models",
+    "section": "",
+    "text": "QuestionModelsExplorerResultsInterpretation"
+  },
+  {
+    "objectID": "index.html#the-research-question",
+    "href": "index.html#the-research-question",
+    "title": "Predicting Neuronal Firing Rates: Biophysical vs. Machine Learning Models",
+    "section": "01 · The research question",
+    "text": "01 · The research question\nGiven a neuron’s electrophysiological properties and a one-second constant current injection, how accurately can we predict its firing rate?\nNeurons differ in their electrical properties and in how they respond to the same stimulus. This project compares two approaches to predicting that response: a simplified mechanistic model derived from the electrical properties of the membrane, and a neural network that learns a nonlinear mapping from experimental measurements to firing rate.\nThe models were evaluated on held-out donors, not randomly held-out recordings from neurons the network had already encountered.\nFrom current to spikesA patch pipette delivers a constant current to a neuron and records its membrane voltage. During the one-second stimulus, the number of action potentials gives the firing rate in hertz.Conceptual illustration, not a recorded sweep or a quantitative simulation."
+  },
+  {
+    "objectID": "index.html#two-approaches-to-the-same-problem",
+    "href": "index.html#two-approaches-to-the-same-problem",
+    "title": "Predicting Neuronal Firing Rates: Biophysical vs. Machine Learning Models",
+    "section": "02 · Two approaches to the same problem",
+    "text": "02 · Two approaches to the same problem\n\n\nBiophysical model\nMechanistic approach · Leaky integrate-and-fire\n\nA passive electrical circuit describes membrane voltage; a threshold and reset rule converts voltage dynamics into spike events.\n\n\nModel assumptions & mathematics\n\n\nLeaky integrate-and-fire model\nParallel RC circuit with leak reversal potential\nAnalytical solution of a first-order differential equation\nFixed voltage threshold; reset to resting potential\nFixed 2 ms refractory interval\n\n\\[C_m\\frac{dV_m}{dt}=I_{\\mathrm{inj}}-\\frac{V_m-E_L}{R_m}\\]\nThe membrane integrates injected current and loses current through a passive leak pathway. A fixed 2 ms refractory period follows each spike.\n\n\n\nMachine learning model\nData-driven approach · 15 → 16 → 1 neural network\n\nA fully connected network learns a nonlinear mapping from measured electrophysiological properties and injected current to firing rate.\n\n\nModel architecture & mathematics\n\n\nShallow, fully connected (dense) neural network\nReLU activation functions (hidden and output layers)\nMean squared error loss\nFull-batch gradient descent\n\\(L_2\\) regularization\nImplemented from scratch in NumPy\n\nForward propagation (one observation, column-vector convention):\n\\[\\underline{z}^{(1)}=W^{(1)}\\underline{x}+\\underline{b}^{(1)}\\]\n\\[\\underline{a}^{(1)}=\\operatorname{ReLU}(\\underline{z}^{(1)})\\]\n\\[z^{(2)}=(\\underline{w}^{(2)})^T\\underline{a}^{(1)}+b^{(2)}\\]\n\\[\\hat y=\\operatorname{ReLU}(z^{(2)})\\]\nHere \\(\\operatorname{ReLU}(z)=\\max(0,z)\\), applied elementwise to vectors. \\(W^{(1)}\\) has dimensions \\(16\\times15\\) in this mathematical convention; the implementation stores its transpose. The model learns 273 weights and biases from preprocessed inputs."
+  },
+  {
+    "objectID": "index.html#interactive-model-explorer",
+    "href": "index.html#interactive-model-explorer",
+    "title": "Predicting Neuronal Firing Rates: Biophysical vs. Machine Learning Models",
+    "section": "03 · Interactive model explorer",
+    "text": "03 · Interactive model explorer\nAdjust neuronal properties and the amplitude of a one-second current injection to compare the firing rates predicted by both models.\n\n Biophysical model Neural networkReset to default values\n\n\nModel assumptions and fixed inputsThe LIF model uses spike threshold measured with brief-pulse stimulation, resets to resting potential, and suspends integration for 2 ms after each spike. The neural network retains all 15 inputs; brief-pulse threshold current, four ramp measurements and the missing-ramp indicator remain fixed at their default values.Default inputs use a training observation's neuronal measurements with a representative current of 250 pA. Independently changing features may create combinations not encountered in training.\nColored dots indicate which models use each feature to calculate firing rate. Predictions are most reliable for properties similar to training data; independently changing features may produce unrealistic combinations.\n\nRun simulationLoading model…\nTime windowFull stimulus · 1 sDetail · 50 ms around first spike\n\nBiophysical model—Predicted firing rate · resting resetCalculated RC integration and spike times; decorative spike peaks and troughs within the fixed 2 ms refractory interval. The model resumes at resting potential.\nNeural network—Predicted firing rate · 15 → 16 → 1Illustrative spike train only: evenly spaced spikes, rounded to the nearest whole count over one second. Voltage and timing are not predicted by the network. The same illustrative spike shape is used when spacing permits.\n\n\nDashed horizontal line: spike threshold. Amber shading: 2 ms post-spike interval (illustrative only for ML). Peak and trough shape does not change the LIF calculation. The network was trained on one-second firing responses, not arbitrary stimulus durations or voltage traces."
+  },
+  {
+    "objectID": "index.html#how-well-do-the-models-perform",
+    "href": "index.html#how-well-do-the-models-perform",
+    "title": "Predicting Neuronal Firing Rates: Biophysical vs. Machine Learning Models",
+    "section": "04 · How well do the models perform?",
+    "text": "04 · How well do the models perform?\n\n0.553Test R² iCoefficient of determination: the proportion of observed firing-rate variance explained by the model, in the sense of reduction in squared error relative to predicting the evaluation-set mean. 1 is perfect, 0 matches that reference, and negative values are worse.\n7.77 HzTest MAE iMean absolute error: average absolute difference between predicted and observed firing rate, in Hz. Lower is better.\n38.3%Lower RMSE than selected LIF iThe difference between the selected LIF and neural network RMSE, divided by the LIF RMSE, multiplied by 100.\n\nOn all 5,665 held-out test sweeps, the neural network achieved an R² of 0.5526, an RMSE of 15.26 Hz iRoot mean squared error: square each prediction error, average the squares, then take the square root. Larger errors receive greater weight. Lower is better; units are Hz. and an MAE of 7.77 Hz. The test set contains 861 neurons from 193 previously unseen donors.\nRoot mean squared error (Hz) iRoot mean squared error: square each prediction error, average the squares, then take the square root. Larger errors receive greater weight. Lower is better; units are Hz.Same 5,129 held-out sweeps iThe 5,129 test sweeps with valid predictions from all five originally evaluated models. This fixed subset is retained for fair comparison with the detailed results. · Lower is better\nNeural network 14.18 Hz\nBiophysical model iLeaky integrate-and-fire with brief-pulse threshold, resting reset and a fixed 2 ms refractory interval.22.99 Hz\nMean firing rate baseline iA reference model that always predicts the training dataset mean firing rate (11.27 Hz), regardless of current or neuronal properties.22.52 Hz\n\n\n\nComparison metrics (common test subset)\n\n\n\n\n\n\n\n\n\n\nModel\nRMSE (Hz)\n\n\ni\n\nRoot mean squared error: square each prediction error, average the squares, then take the square root. Larger errors receive greater weight. Lower is better; units are Hz.\nMAE (Hz)\n\n\ni\n\nMean absolute error: average absolute difference between predicted and observed firing rate, in Hz. Lower is better.\nR²\n\n\ni\n\nCoefficient of determination: the proportion of observed firing-rate variance explained by the model, in the sense of reduction in squared error relative to predicting the evaluation-set mean. 1 is perfect, 0 matches that reference, and negative values are worse.\n\n\n\n\nNeural network\n14.18\n7.53\n0.6028\n\n\nBiophysical model\n22.99\n12.32\n−0.0445\n\n\nMean firing rate baseline\n\n\ni\n\nA reference model that always predicts the training dataset mean firing rate (11.27 Hz), regardless of current or neuronal properties.\n22.52\n12.72\n−0.0023\n\n\n\n\n\n\nExplore predicted versus observed firing rates\n\n\nPredicted versus observed firing rate\nSelect model: \n\nEach point represents one held-out experimental sweep on the common subset. The dashed identity line represents perfect prediction."
+  },
+  {
+    "objectID": "index.html#what-do-these-results-tell-us",
+    "href": "index.html#what-do-these-results-tell-us",
+    "title": "Predicting Neuronal Firing Rates: Biophysical vs. Machine Learning Models",
+    "section": "05 · What do these results tell us?",
+    "text": "05 · What do these results tell us?\nThe neural network achieved 38.3% lower RMSE than the selected resting-reset LIF model on the common test subset. This does not establish that machine learning is inherently superior to mechanistic modeling. This simplified LIF model assumes fixed passive properties, threshold, reset and refractory period; it does not explicitly represent adaptation or voltage-gated ion channel dynamics. The neural network also receives additional electrophysiological measurements. The comparison is therefore between these particular approaches to the specified prediction task."
+  },
+  {
+    "objectID": "index.html#explore-the-investigation-in-depth",
+    "href": "index.html#explore-the-investigation-in-depth",
+    "title": "Predicting Neuronal Firing Rates: Biophysical vs. Machine Learning Models",
+    "section": "06 · Explore the investigation in depth",
+    "text": "06 · Explore the investigation in depth\n\n\nBiological background\nMembrane physiology, action potentials and patch-clamp protocols.\n\n\nData and preprocessing\nDataset integration, verification and donor-level partitioning.\n\n\nBiophysical and machine learning models\nFirst-principles derivations, forward propagation and optimization.\n\n\nResults and discussion\nDetailed evaluation, residuals and limitations.\n\n\nDetailed pages are in development."
+  }
+]
