@@ -1,0 +1,12 @@
+/* Scoped to the biophysical membrane illustration. */
+.nf-membrane-panel { background:#102c35; border:1px solid #31505b; border-radius:12px; padding:clamp(.65rem,2vw,1.25rem); margin:1.3rem 0 1.7rem; }
+.nf-membrane-panel p:last-child { margin-bottom:0; }
+.nf-membrane-art { position:relative; margin-bottom:1rem; }
+.nf-membrane-art p,.nf-membrane-art figure,.nf-membrane-art .quarto-figure { margin:0; padding:0; }
+.nf-membrane-art img { display:block; width:100%; height:auto; border-radius:8px; }
+.nf-membrane-hotspot { position:absolute; left:68.25%; top:60%; transform:translate(-50%,-50%); width:clamp(22px,2.3vw,32px); height:clamp(22px,2.3vw,32px); border:1px solid #0e5276; border-radius:50%; background:#eff7ff; color:#103e73; font:bold 14px system-ui,sans-serif; padding:0; line-height:1; cursor:help; z-index:2; }
+.nf-membrane-hotspot:focus-visible,.nf-reversal-term:focus-visible { outline:2px solid #2dd4bf; outline-offset:3px; }
+.nf-membrane-tip { display:none; position:absolute; z-index:3; right:3%; top:calc(60% + 18px); width:min(330px,90%); background:#0f172a; color:#e2e8f0; border:1px solid #2dd4bf; border-radius:8px; padding:.75rem; font-size:.86rem; line-height:1.45; box-shadow:0 5px 18px #0005; }
+.nf-membrane-hotspot:hover + .nf-membrane-tip,.nf-membrane-hotspot:focus + .nf-membrane-tip,.nf-membrane-hotspot.nf-open + .nf-membrane-tip { display:block; }
+.nf-reversal-term { color:#5eead4; text-decoration:underline dotted; text-underline-offset:3px; cursor:help; }
+@media(max-width:600px){ .nf-membrane-tip{top:100%; right:0;} }

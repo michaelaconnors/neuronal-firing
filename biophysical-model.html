@@ -143,6 +143,7 @@ window.Quarto = {
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="neuronal-firing-v7.css">
 <link rel="stylesheet" href="derivations.css">
+<link rel="stylesheet" href="membrane-circuit.css">
 </head>
 
 <body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -244,7 +245,14 @@ window.Quarto = {
 <section id="membrane-as-an-electrical-circuit" class="level2">
 <h2 class="anchored" data-anchor-id="membrane-as-an-electrical-circuit">1. Membrane as an electrical circuit</h2>
 <p>The lipid bilayer separates charge and is represented by a capacitance. Passive ion movement is represented by a leak conductance with a reversal potential. In the lumped, isopotential approximation, these branches share the same membrane voltage. Positive injected current is inward (depolarizing); positive leak current is outward.</p>
-<p><img src="images/neuronal-firing/derivation-circuit.svg" class="img-fluid" style="width:100.0%" alt="Current injected into a membrane node divides into a capacitor branch and a resistor with a leak reversal potential source."></p>
+<div class="nf-membrane-panel">
+<div class="nf-membrane-art">
+<p><img src="images/neuronal-firing/membrane-to-circuit.png" class="img-fluid" style="width:100.0%" alt="A patch-clamp current arrow enters the intracellular solution. The membrane bilayer corresponds to a capacitor, passive channels to a resistor, ionic gradients to a reversal potential, and injected current to a current source in the parallel RC circuit."></p>
+<button type="button" class="nf-membrane-hotspot" aria-label="Define reversal potential" aria-describedby="nf-membrane-tip" onclick="this.classList.toggle('nf-open')" onblur="this.classList.remove('nf-open')"><span aria-hidden="true">i</span></button>
+<span id="nf-membrane-tip" role="tooltip" class="nf-membrane-tip">The membrane voltage at which net ionic current through the modeled leak pathway is zero. Current changes direction as voltage crosses this value. For a pathway permeable to multiple ions, the effective reversal potential depends on their gradients and relative permeabilities.</span>
+</div>
+<p><strong>From biology to circuit.</strong> In whole-cell current clamp, the pipette solution communicates electrically with the intracellular solution through the ruptured membrane patch; positive injected current is delivered directly into the cell. The bilayer separates charge, while passive ion channels provide conductive pathways. The circuit’s signed voltage source represents the effective <span class="nf-reversal-term" tabindex="0" title="The membrane voltage at which the net ionic current through the modeled leak pathway is zero; the current reverses direction as voltage crosses it.">reversal potential</span> <span class="math inline">\(E_L\)</span>. The illustration is schematic; channel current directions depend on voltage and ionic gradients.</p>
+</div>
 <p>All electrical variables here are scalars. We use consistent SI units for the derivation, then convert to experimental units for implementation.</p>
 <table class="caption-top table">
 <thead>
@@ -329,6 +337,7 @@ window.Quarto = {
 </section>
 <section id="derive-the-membrane-differential-equation" class="level2">
 <h2 class="anchored" data-anchor-id="derive-the-membrane-differential-equation">2. Derive the membrane differential equation</h2>
+<p><img src="images/neuronal-firing/derivation-circuit.svg" class="img-fluid" style="width:100.0%" alt="Current injected into a membrane node divides into a capacitor branch and a resistor with a leak reversal potential source."></p>
 <p>Kirchhoff’s current law expresses conservation of charge at the membrane node:</p>
 <p><span class="math display">\[I_{\rm inj}=I_C+I_L.\]</span></p>
 <p>For a constant capacitance, <span class="math inline">\(Q=C_mV_m\)</span>. Therefore</p>
