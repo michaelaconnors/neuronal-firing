@@ -200,6 +200,6 @@
     "href": "index.html#explore-the-investigation-in-depth",
     "title": "Predicting Neuronal Firing Rates: Biophysical vs. Machine Learning Models",
     "section": "06 · Explore the investigation in depth",
-    "text": "06 · Explore the investigation in depth\n\n\nBiological background\nMembrane physiology, action potentials and patch-clamp protocols.\n\n\nData and preprocessing\nDataset integration, verification and donor-level partitioning.\n\n\nMathematical derivations\nBiophysical model — leaky integrate-and-fire\nMachine learning model — neural network and backpropagation\n\n\nResults and discussion\nDetailed evaluation, residuals and limitations.\n\n\nBiological background, data and detailed results pages are in development."
+    "text": "06 · Explore the investigation in depth\n\n\nBiological background\nMembrane physiology, action potentials and patch-clamp protocols.\n\n\nData and preprocessing\nDataset integration, verification and donor-level partitioning.\n\n\nMathematical derivations\nBiophysical model — leaky integrate-and-fire\nMachine learning model — neural network and backpropagation\n\n\nResults and discussion\nDetailed evaluation, residuals and limitations."
   }
 ]
