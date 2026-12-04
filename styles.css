@@ -55,3 +55,20 @@ a {
 hr {
     border-color: var(--border);
 }
+
+
+.project-byline {
+  text-align: center;
+  margin: 1rem auto 2rem;
+  font-size: 0.9rem;
+  color: #aeb8c5;
+}
+
+.project-byline a {
+  color: #8fcaff;
+  text-decoration: none;
+}
+
+.project-byline a:hover {
+  text-decoration: underline;
+}
