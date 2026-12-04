@@ -7,6 +7,14 @@ format:
   html:
     css: [styles.css, neuronal-firing-v7.css]
 ---
+<div class="project-byline">
+  <p>Michael Connors · Independent Computational Neuroscience Project · 2026</p>
+  <p>
+    <a href="https://github.com/michaelaconnors/neuronal-firing">GitHub</a>
+    &nbsp;·&nbsp;
+    <a href="https://www.linkedin.com/in/michael-a-connors">LinkedIn</a>
+  </p>
+</div>
 
 <div class="nf-jump"><a href="#the-research-question">Question</a><a href="#two-approaches-to-the-same-problem">Models</a><a href="#interactive-model-explorer">Explorer</a><a href="#how-well-do-the-models-perform">Results</a><a href="#what-do-these-results-tell-us">Interpretation</a></div>
 
